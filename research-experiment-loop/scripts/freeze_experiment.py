@@ -20,7 +20,6 @@ from research_state_lib import (
     resolve_project_path,
     resolve_experiment_id,
     sha256_file,
-    update_project_state,
     utc_now,
 )
 
@@ -111,15 +110,6 @@ def main() -> int:
     }
     event.update(attribution_fields(args.created_by, args.approved_by))
     append_jsonl(registry, event)
-    update_project_state(
-        root,
-        canonical_repo={
-            "path": snapshot["repo"],
-            "branch": snapshot["branch"],
-            "commit": snapshot["commit"],
-            "tracked_clean_at_snapshot": snapshot["tracked_clean"],
-        },
-    )
     print(json.dumps(event, ensure_ascii=False, indent=2))
     return 0
 

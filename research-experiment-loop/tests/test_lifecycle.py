@@ -282,6 +282,20 @@ class ResearchLifecycleTest(unittest.TestCase):
             "git", "-C", str(self.root), "commit", "-q", "-m", "initialize multi repo control"
         )
 
+        state_path = self.root / "research" / "project_state.yaml"
+        state = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        state["canonical_repo"] = {
+            "path": str(runtime),
+            "branch": "main",
+            "commit": runtime_commit,
+            "tracked_clean_at_snapshot": True,
+        }
+        state_path.write_text(yaml.safe_dump(state, sort_keys=False), encoding="utf-8")
+        self.run_command("git", "-C", str(self.root), "add", ".")
+        self.run_command(
+            "git", "-C", str(self.root), "commit", "-q", "-m", "select canonical runtime"
+        )
+
         created = self.create_experiment(created_by="codex")
         experiment = next(
             json.loads(line)
@@ -333,6 +347,9 @@ class ResearchLifecycleTest(unittest.TestCase):
             freeze_event["provenance"]["repositories"]["runtime"]["commit"],
             runtime_commit,
         )
+        state_after_freeze = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(state_after_freeze["canonical_repo"]["path"], str(runtime))
+        self.assertEqual(state_after_freeze["canonical_repo"]["commit"], runtime_commit)
 
         self.run_command("git", "-C", str(runtime), "commit", "--allow-empty", "-q", "-m", "drift")
         audit = self.run_script(
