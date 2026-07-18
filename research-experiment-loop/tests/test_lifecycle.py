@@ -418,6 +418,13 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertFalse(value["audit"]["strict_ok"])
         self.assertEqual(value["next_action"]["action"], f"human_review:{experiment_id}")
         self.assertIn(experiment_id, value["pending_user_acknowledgements"])
+        self.assertEqual(
+            value["pending_user_acknowledgement_details"][0]["id"], experiment_id
+        )
+        self.assertIn(
+            "result remains provisional",
+            value["pending_user_acknowledgement_details"][0]["progress_note"],
+        )
 
         acknowledgement = self.run_script(
             "acknowledge_result.py",
@@ -443,6 +450,7 @@ class ResearchLifecycleTest(unittest.TestCase):
         )
         value_after_ack = json.loads(status_after_ack.stdout)
         self.assertNotIn(experiment_id, value_after_ack["pending_user_acknowledgements"])
+        self.assertEqual(value_after_ack["pending_user_acknowledgement_details"], [])
         self.assertIn(experiment_id, value_after_ack["pending_human_reviews"])
 
         visual_ack = self.run_script(

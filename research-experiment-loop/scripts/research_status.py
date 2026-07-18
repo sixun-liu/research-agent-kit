@@ -220,6 +220,7 @@ def main() -> int:
 
     pending_reviews = []
     pending_user_acknowledgements = []
+    pending_user_acknowledgement_details = []
     orphan_candidates: list[tuple[str, str]] = []
     legacy_open_statuses = {
         "active",
@@ -254,6 +255,23 @@ def main() -> int:
             and latest.get("user_acknowledgement") == "pending"
         ):
             pending_user_acknowledgements.append(experiment_id)
+            closures = sorted(
+                [
+                    event
+                    for event in events_by_experiment[experiment_id]
+                    if event.get("event_type") == "closure"
+                ],
+                key=lambda value: str(value.get("created_at", "")),
+            )
+            closure = closures[-1] if closures else {}
+            pending_user_acknowledgement_details.append(
+                {
+                    "id": experiment_id,
+                    "title": experiment.get("title"),
+                    "verdict": latest.get("verdict"),
+                    "progress_note": closure.get("progress_note"),
+                }
+            )
     orphan_open_experiments = [
         experiment_id
         for _, experiment_id in sorted(orphan_candidates, reverse=True)
@@ -287,6 +305,7 @@ def main() -> int:
         "open_tasks": open_tasks,
         "pending_human_reviews": pending_reviews,
         "pending_user_acknowledgements": pending_user_acknowledgements,
+        "pending_user_acknowledgement_details": pending_user_acknowledgement_details,
         "scheduler_available": scheduler.get("available", False),
         "scheduler_reason": scheduler.get("reason"),
         "recommendations": recommendations,
@@ -319,6 +338,9 @@ def main() -> int:
     print(f"Orphan open experiments: {len(orphan_open_experiments)}")
     print(f"Pending human reviews: {len(pending_reviews)}")
     print(f"Pending user acknowledgements: {len(pending_user_acknowledgements)}")
+    for item in pending_user_acknowledgement_details[:5]:
+        summary = item.get("progress_note") or item.get("verdict") or "result ready"
+        print(f"- {item['id']}: {item.get('title') or 'untitled'} | {summary}")
     print(
         f"Strict audit: {'ok' if audit.get('strict_ok') else 'needs attention'} "
         f"({len(audit.get('errors', []))} errors, {len(audit.get('warnings', []))} warnings)"

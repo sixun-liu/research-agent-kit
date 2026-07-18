@@ -107,6 +107,10 @@ Keep result awareness separate from visual confirmation. A closed new experiment
 `--visual-confirmation` only when the user actually inspected the visual artifact. Never infer either
 state from artifact creation or an agent-only review.
 
+At a user-facing status boundary, expand the pending acknowledgement details reported by
+`researchctl status` into a compact briefing with sequence/protocol, primary and tail result, visual
+state, and limitation. Do not report only the count or wait for the user to discover results one by one.
+
 ### 7. Judge Symmetrically
 
 Apply the same provenance and evidence threshold to expected and unexpected results. Before claiming a signal is intrinsically weak, separate:

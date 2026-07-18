@@ -132,6 +132,8 @@ researchctl ack EXP-0001 --status confirmed --note "用户已确认结果口径"
 ```
 
 只有用户确实查看图像时才增加 `--visual-confirmation confirmed`。
+`researchctl status` 会列出 pending 项的 ID、标题和一句进展摘要；面向用户同步时应主动展开，
+不能只报 pending 数量。
 
 多仓项目在 `research/repositories.yaml` 分别声明 control、runtime、workflow 和 third-party。
 `new`/`freeze` 自动记录各仓实际 commit 并拒绝 pinned commit drift。协作身份可通过
