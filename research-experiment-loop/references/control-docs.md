@@ -31,6 +31,9 @@
 普通 formal 结案不再机械改写全部热文档。可以每 3--5 张同一问题的卡或阶段边界批量综合一次，
 但机器 registry 必须逐卡闭合。
 
+Workbench 不触发任何热文档更新。Probe 只有改变当前判断时更新 CURRENT_STATE/TODO；Formal 只有
+形成可引用结果或持久机制时更新 scoreboard/DEVLOG。不要把 scratch 调试过程搬进 DEVLOG。
+
 ## 3. 统一页头
 
 除 `AGENTS.md` 外，热控制文档使用三行页头：

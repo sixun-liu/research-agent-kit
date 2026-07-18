@@ -25,6 +25,30 @@
 
 突破通道不是免审通道。优先级提高，同时必须列出随机性、口径漂移、数据泄漏和替代机制。
 
+## 三级工作模式
+
+### Workbench
+
+用于 analyzer 开发、合成 known-answer、图表排版、现有 artifact 的一次性探索和快速排错。不建 EXP，
+不登记 artifact，不更新热文档，不运行 GPU/runtime 干预。输出放项目约定的 scratch/workbench 路径，
+默认可丢弃。Workbench 可以产生假说，不能产生可引用结论。
+
+真实 artifact outcome 可能影响方向时，先在合成输入上把 parser、对齐、单位、端点不变量和指标
+公式测通。不要为了调试这些问题提前 freeze。若已查看真实 outcome，后续正式证明必须使用新的
+held-out 数据、独立运行或明确的因果干预，不能把 Workbench 结果追认成 formal evidence。
+
+### Probe
+
+Workbench 通过后，对一个可判别机制建立 `probe/oracle/instrumentation` 卡。一张 probe 可以包含
+2--4 个预注册、同一问题下的低成本 arm，共享一次 freeze、一个 summary 和一次结案。Probe 只形成
+diagnostic evidence，不因结果漂亮自动升 headline。
+
+### Formal
+
+runtime 修改、GPU closed-loop、mapping、benchmark、安全集重复和论文主张使用 formal/replication。
+此时执行完整 provenance、action/completion gate、artifact 和 claim closure。严格性集中在晋级边界，
+不扩散到每一次探索性脚本运行。
+
 ## 一轮标准流程
 
 ### A. 恢复
@@ -61,6 +85,9 @@ TODO 只选择近期动作，不能用其中的文字覆盖 registry 事实。
 小型机制诊断使用 `probe`，外部理想参考使用 `oracle`，仪器自检使用 `instrumentation`。
 三者自动标为 diagnostic/debug-only，不能直接 `promote`；若发现值得主张的效果，另建
 `formal` 卡并重新冻结正式口径，不把诊断卡改名升格。
+
+预注册前先完成 Workbench known-answer。代码语法、schema、单位、坐标约定和严格不变量测试不应
+消耗 EXP ID；一旦开始读取预注册真实 outcome，后续失败仍按正式 fail-close 处理。
 
 ### D. 证据梯度
 

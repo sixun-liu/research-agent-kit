@@ -23,6 +23,9 @@
 5. tail 指标强制使用 `top-k frame RMSE` 与 `worst contiguous-k frame RMSE` 两个不同名称。
 6. 多仓 dogfood 发现 artifact 曾记录 canonical runtime commit，而非 experiment freeze 的 analysis
    commit；注册器改为优先绑定最近的 `provenance_freeze` event，并保留其 event ID。
+7. 第二轮 dogfood 显示离线 analyzer 在 synthetic parity 尚未测试时过早 freeze，产生一张纯
+   instrumentation-invalid replacement。采用 Workbench -> Probe -> Formal 三级模式，代码/schema/
+   known-answer 调试不再消耗 EXP ID。
 
 ## 不变项
 

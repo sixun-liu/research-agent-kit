@@ -24,14 +24,21 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
    canonical baseline, evaluation protocol, and at least one stage-exit gate.
 6. Use `scripts/set_project_stage.py` only at an experiment boundary. Keep one canonical baseline, one
    primary problem, and one active candidate; park unrelated lanes explicitly.
-7. Paper reading and protocol recovery are control tasks, not experiments. Before reproduction compute,
+7. Choose the evidence mode before creating a card:
+   - **Workbench** for analyzer development, synthetic known-answer tests, and disposable exploration
+     over existing artifacts. It creates no experiment record and cannot support a claim.
+   - **Probe** for one bounded diagnostic question after the workbench passes. A single probe may contain
+     2-4 preregistered low-cost arms and closes with one summary.
+   - **Formal** for runtime interventions, GPU closed loop, benchmark/mapping evidence, or paper claims.
+   Do not create an experiment merely to debug code that could have been tested synthetically.
+8. Paper reading and protocol recovery are control tasks, not experiments. Before reproduction compute,
    create a `replication` cycle. Before exploratory method changes, create one falsifiable experiment.
    Use `--template probe|oracle|instrumentation` for diagnostic-only work; only formal or replication
    cycles may be promoted.
-8. Treat workflow changes as separate control work. Follow `references/workflow-evolution.md`; never
+9. Treat workflow changes as separate control work. Follow `references/workflow-evolution.md`; never
    auto-upgrade an active or frozen experiment, and require explicit user approval for changes to
    schema, provenance, verdict semantics, lifecycle, or agent authority.
-9. Treat Markdown control files as event-triggered human views, not a second state machine. Read
+10. Treat Markdown control files as event-triggered human views, not a second state machine. Read
    `references/control-docs.md` when creating or reorganizing `CURRENT_STATE`, `PLAN`, `TODO`,
    `DEVLOG`, `RESULTS_SCOREBOARD`, or daily reports; run `researchctl docs` after meaningful updates.
    Use `researchctl focus` for a primary-problem change that does not alter stage/baseline. Use
