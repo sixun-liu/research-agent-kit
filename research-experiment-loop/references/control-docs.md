@@ -22,8 +22,14 @@
 | `runs/STATUS.md` | 进程、信标、进度和恢复点 | 进程启动、停止、完成、异常 | 科学裁决全文 |
 | `reports/daily/` | 面向导师的当日叙事 | 需要交付日报 | 新的机器事实 |
 
-不要为了“保持同步”在每次 new/freeze/checkpoint/close 后重写全部文档。通常一个实验结案只需要：
-registry event、必要的 scoreboard 行、一个 DEVLOG 事件、CURRENT_STATE 和 TODO 的下一动作。
+不要为了“保持同步”在每次 new/freeze/checkpoint/close 后重写全部文档。默认分三层：
+
+1. 每卡必需：registry event、`summary.json` 和一次可恢复 Git 边界；
+2. 需要空间/视觉判断时：一张紧凑 review artifact 和 `LATEST` 指针；
+3. 改变决策时：CURRENT_STATE/TODO；形成可引用 benchmark 或持久机制时再写 scoreboard/DEVLOG/finding。
+
+普通 formal 结案不再机械改写全部热文档。可以每 3--5 张同一问题的卡或阶段边界批量综合一次，
+但机器 registry 必须逐卡闭合。
 
 ## 3. 统一页头
 
@@ -59,6 +65,11 @@ DEVLOG 只追加少量持久事件。日期作为二级标题，事件使用：
 前四项必填；`Approval` 只在用户裁决、高风险变更或人工复核相关时填写；`Git` 只在代码、协议、
 freeze、迁移或发布相关时填写。允许的常用 kind 为 `decision`、`protocol`、`result`、`migration`、
 `workflow`。分支名表达工作内容，不包含 agent 名；作者和审批者写在事件或 PR 元数据中。
+
+热 `DEVLOG.md` 默认 review 阈值为 2000 行。超过阈值且当前无 active experiment 时，使用
+`researchctl rotate-devlog --max-lines 2000` 将完整旧卷放入 `docs/archive/devlog/`。新卷开头必须
+标记当前文件名、上一卷路径和机器真源；archive README 保存行数、时间和 hash。轮转只改变人工
+入口温度，不重写 registry 或历史证据。
 
 ## 5. TODO 与协作
 
@@ -97,3 +108,10 @@ references 或控制文档。不要让两个 agent 同时直接修改 `CURRENT_S
 `researchctl docs --strict` 可用于发布或 freeze 前 gate。历史项目先 dogfood 并人工整理，不为通过
 审计而删除仍有 provenance 价值的内容。
 
+## 9. 轻量命令
+
+- 只改变当前问题：`researchctl focus --primary-problem "..." --active-candidate "..."`；它不重新
+  冻结 stage/baseline，多仓项目不应为换题调用 `stage`。
+- 纯数值/代码归因卡：`researchctl new ... --review-policy not_required`；只有空间、视觉或用户必须
+  肉眼裁决的主张才使用 `required`。
+- 用户知情与人工看图仍是两个状态；`review-policy=not_required` 不会自动确认用户已知结果。

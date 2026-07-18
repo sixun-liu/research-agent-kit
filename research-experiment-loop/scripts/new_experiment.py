@@ -78,6 +78,12 @@ def main() -> int:
     parser.add_argument("--metric", action="append", default=[])
     parser.add_argument("--stop-condition", action="append", default=[])
     parser.add_argument("--created-by")
+    parser.add_argument(
+        "--review-policy",
+        choices=("required", "not_required"),
+        default="required",
+        help="Create a human-review surface only when spatial or visual judgment is required",
+    )
     args = parser.parse_args()
 
     root = args.root.resolve()
@@ -171,9 +177,10 @@ def main() -> int:
     review_root = Path(review_value)
     if not review_root.is_absolute():
         review_root = root / review_root
+    review_required = args.review_policy == "required"
     review_dir = review_root / f"{experiment_id}-{args.slug or slugify(args.title)}"
     card_path = research / "cards" / f"{experiment_id}.md"
-    if card_path.exists() or review_dir.exists():
+    if card_path.exists() or (review_required and review_dir.exists()):
         raise SystemExit(f"Refusing to overwrite {experiment_id} artifacts")
 
     snapshots = repository_snapshots(root, state)
@@ -236,8 +243,9 @@ def main() -> int:
             "repositories": snapshots,
         },
         "compute_policy": "lowest-cost evidence required before expensive launch",
-        "human_review_path": str(review_dir),
-        "human_visual_confirmation": "pending",
+        "human_review_required": review_required,
+        "human_review_path": str(review_dir) if review_required else None,
+        "human_visual_confirmation": "pending" if review_required else "not_required",
         "user_acknowledgement": "pending",
         "verdict": None,
     }
@@ -259,10 +267,12 @@ def main() -> int:
             f"- 参考产物：{references_text}\n"
             f"- 协议匹配：{protocol_text}\n"
         )
+    review_status = "pending" if review_required else "not_required"
+    review_text = str(review_dir) if review_required else "本卡不包含需要人工视觉判断的主张。"
     card_path.write_text(
         f"""# {experiment_id}：{args.title}
 
-状态：`preregistered`，高成本运行：`not approved`，用户知情：`pending`，人工看图：`pending`。
+状态：`preregistered`，高成本运行：`not approved`，用户知情：`pending`，人工看图：`{review_status}`。
 
 ## 一句话问题
 
@@ -309,21 +319,27 @@ def main() -> int:
 
 ## 人工审查
 
-`{review_dir}`
+{review_text}
 """,
         encoding="utf-8",
     )
-    review_dir.mkdir(parents=True)
-    (review_dir / "README.md").write_text(
-        f"# {experiment_id} Review\n\n实验卡：`{card_path}`。\n\n"
-        "尚未生成紧凑图；用户确认：`pending`。\n",
-        encoding="utf-8",
-    )
+    if review_required:
+        review_dir.mkdir(parents=True)
+        (review_dir / "README.md").write_text(
+            f"# {experiment_id} Review\n\n实验卡：`{card_path}`。\n\n"
+            "尚未生成紧凑图；用户确认：`pending`。\n",
+            encoding="utf-8",
+        )
     append_jsonl(registry, record)
     update_project_state(root, active_experiment_id=experiment_id)
     print(
         json.dumps(
-            {"id": experiment_id, "card": str(card_path), "review": str(review_dir)},
+            {
+                "id": experiment_id,
+                "card": str(card_path),
+                "review": str(review_dir) if review_required else None,
+                "review_policy": args.review_policy,
+            },
             ensure_ascii=False,
             indent=2,
         )

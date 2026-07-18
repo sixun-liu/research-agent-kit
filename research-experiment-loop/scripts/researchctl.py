@@ -22,6 +22,7 @@ from research_state_lib import (
 SCRIPT_COMMANDS = {
     "init": "init_research_state.py",
     "stage": "set_project_stage.py",
+    "focus": "set_project_focus.py",
     "status": "research_status.py",
     "audit": "audit_research_state.py",
     "hygiene": "audit_workspace_hygiene.py",
@@ -38,6 +39,7 @@ SCRIPT_COMMANDS = {
     "task": "complete_research_task.py",
     "reconcile": "reconcile_experiment.py",
     "relocate": "relocate_project.py",
+    "rotate-devlog": "archive_devlog.py",
 }
 QUERY_COMMANDS = {"list", "show", "find", "next"}
 COMMAND_GROUPS = (
@@ -69,10 +71,12 @@ COMMAND_GROUPS = (
         (
             ("init", "bootstrap a project control plane non-destructively"),
             ("stage", "change stage and canonical baseline at a cycle boundary"),
+            ("focus", "change only the primary problem or active candidate at a cycle boundary"),
             ("schedule/task", "evaluate or close advisory cross-cycle tasks"),
             ("claim", "register or supersede an evidence-linked claim"),
             ("reconcile", "repair explicit legacy lifecycle state"),
             ("relocate", "relocate paths without rewriting append-only history"),
+            ("rotate-devlog", "archive an oversized hot DEVLOG and open a linked current volume"),
         ),
     ),
 )

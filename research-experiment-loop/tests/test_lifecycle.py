@@ -78,6 +78,7 @@ class ResearchLifecycleTest(unittest.TestCase):
         family: str = "candidate-consumer",
         work_mode: str = "practice",
         created_by: str | None = None,
+        review_policy: str | None = None,
     ) -> dict:
         arguments = [
             "--root",
@@ -109,6 +110,8 @@ class ResearchLifecycleTest(unittest.TestCase):
         ]
         if created_by:
             arguments.extend(("--created-by", created_by))
+        if review_policy:
+            arguments.extend(("--review-policy", review_policy))
         result = self.run_script(
             "new_experiment.py",
             *arguments,
@@ -198,11 +201,91 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertIn("hygiene", overview.stdout)
         self.assertIn("docs", overview.stdout)
         self.assertIn("ack", overview.stdout)
+        self.assertIn("focus", overview.stdout)
+        self.assertIn("rotate-devlog", overview.stdout)
         self.assertIn("Typical cycle", overview.stdout)
         command = self.run_script("researchctl.py", "help", "new")
         self.assertIn("--template", command.stdout)
         self.assertIn("--hypothesis-family", command.stdout)
+        self.assertIn("--review-policy", command.stdout)
         self.assertIn("replication", command.stdout)
+
+    def test_focus_preserves_stage_baseline_and_repository_snapshots(self) -> None:
+        self.initialize()
+        state_path = self.root / "research" / "project_state.yaml"
+        before = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        result = self.run_script(
+            "researchctl.py",
+            "focus",
+            "--root",
+            str(self.root),
+            "--primary-problem",
+            "Diagnose the boundary condition without changing the baseline",
+            "--active-candidate",
+            "support-aware anchor",
+            "--created-by",
+            "codex",
+        )
+        value = json.loads(result.stdout)
+        after = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        self.assertEqual(after["stage"], before["stage"])
+        self.assertEqual(after["canonical_baseline"], before["canonical_baseline"])
+        self.assertEqual(after["canonical_repo"], before["canonical_repo"])
+        self.assertEqual(after.get("repository_snapshots"), before.get("repository_snapshots"))
+        self.assertEqual(after["active_candidate"], "support-aware anchor")
+        self.assertIn("boundary condition", value["new"]["primary_problem"])
+
+    def test_not_required_review_policy_creates_no_placeholder(self) -> None:
+        self.initialize()
+        value = self.create_experiment(review_policy="not_required")
+        rows = [
+            json.loads(line)
+            for line in (self.root / "research" / "experiments.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ]
+        record = next(row for row in rows if row.get("id") == value["id"])
+        self.assertIsNone(value["review"])
+        self.assertFalse(record["human_review_required"])
+        self.assertIsNone(record["human_review_path"])
+        self.assertEqual(record["human_visual_confirmation"], "not_required")
+        card = (self.root / "research" / "cards" / f"{value['id']}.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("人工看图：`not_required`", card)
+
+    def test_rotate_devlog_archives_clean_oversized_volume(self) -> None:
+        self.initialize()
+        devlog = self.root / "DEVLOG.md"
+        devlog.write_text(
+            devlog.read_text(encoding="utf-8")
+            + "\n".join(f"historical line {index}" for index in range(2100))
+            + "\n",
+            encoding="utf-8",
+        )
+        self.run_command("git", "-C", str(self.root), "add", ".")
+        self.run_command(
+            "git", "-C", str(self.root), "commit", "-q", "-m", "freeze old devlog"
+        )
+        result = self.run_script(
+            "researchctl.py",
+            "rotate-devlog",
+            "--root",
+            str(self.root),
+            "--max-lines",
+            "2000",
+            "--created-by",
+            "codex",
+        )
+        value = json.loads(result.stdout)
+        archive = Path(value["archive"])
+        self.assertTrue(value["rotated"])
+        self.assertTrue(archive.is_file())
+        self.assertGreater(len(archive.read_text(encoding="utf-8").splitlines()), 2000)
+        current = devlog.read_text(encoding="utf-8")
+        self.assertIn(f"Previous volume: `{archive.relative_to(self.root).as_posix()}`", current)
+        self.assertIn("DEVLOG rotation", current)
+        self.assertTrue((archive.parent / "README.md").is_file())
 
     def test_control_doc_templates_and_read_only_audit(self) -> None:
         self.initialize()

@@ -34,6 +34,9 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
 9. Treat Markdown control files as event-triggered human views, not a second state machine. Read
    `references/control-docs.md` when creating or reorganizing `CURRENT_STATE`, `PLAN`, `TODO`,
    `DEVLOG`, `RESULTS_SCOREBOARD`, or daily reports; run `researchctl docs` after meaningful updates.
+   Use `researchctl focus` for a primary-problem change that does not alter stage/baseline. Use
+   `--review-policy not_required` for cards with no spatial or visual claim, and rotate an oversized
+   tracked-clean DEVLOG only at an experiment boundary.
 
 Project instructions always override this generic workflow.
 
@@ -163,6 +166,7 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `scripts/init_research_state.py`: non-destructive project bootstrap.
 - `scripts/researchctl.py`: unified command dispatcher plus dynamic list/show/find/next index.
 - `scripts/set_project_stage.py`: freeze the current stage, primary problem, baseline, and exit gates.
+- `scripts/set_project_focus.py`: update only the primary problem/active candidate between cycles.
 - `scripts/new_experiment.py`: experiment registration and card generation.
 - `scripts/freeze_experiment.py`: result-blind provenance freeze.
 - `scripts/record_checkpoint.py`: low-friction active-run progress and compute accounting.
@@ -179,3 +183,4 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `scripts/audit_research_state.py`: schema, references, paths, and Git audit.
 - `scripts/audit_workspace_hygiene.py`: read-only Git, naming, large-file, cache, and root-layout audit.
 - `scripts/audit_control_docs.py`: read-only metadata, structure, TODO, DEVLOG, stage, and review-pointer audit.
+- `scripts/archive_devlog.py`: rotate an oversized tracked-clean DEVLOG into a linked archive volume.

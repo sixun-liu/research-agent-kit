@@ -124,6 +124,21 @@ researchctl find "mapping ghost"
 不要手工维护重复的实验索引，也不要在每个生命周期命令后机械改写所有 Markdown。控制文档采用
 事件触发更新，规范见 `references/control-docs.md`。
 
+只改变当前问题而不重新冻结 stage/baseline 时使用：
+
+```bash
+researchctl focus --primary-problem "下一项唯一判别问题" --active-candidate "当前候选"
+```
+
+纯数值或代码归因卡可在 `new` 时增加 `--review-policy not_required`，避免创建无意义的人工审图
+placeholder。热 `DEVLOG.md` 超过项目阈值时，在无 active experiment 且文件已提交的边界运行：
+
+```bash
+researchctl rotate-devlog --max-lines 2000
+```
+
+旧卷会进入 `docs/archive/devlog/`，新卷开头保留上一卷路径与 hash。
+
 新结案默认 `user_acknowledgement=pending`，表示结果尚未与用户闭环；它与
 `human_visual_confirmation` 独立。用户确认数字或结论后运行：
 
