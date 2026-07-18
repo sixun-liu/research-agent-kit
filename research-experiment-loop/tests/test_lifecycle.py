@@ -435,6 +435,30 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertEqual(state_after_freeze["canonical_repo"]["path"], str(runtime))
         self.assertEqual(state_after_freeze["canonical_repo"]["commit"], runtime_commit)
 
+        artifact_path = self.root / "multi-repo-result.json"
+        artifact_path.write_text('{"ok": true}\n', encoding="utf-8")
+        registered = self.run_script(
+            "register_artifact.py",
+            "--root",
+            str(self.root),
+            "--experiment-id",
+            created["id"],
+            "--path",
+            str(artifact_path),
+            "--kind",
+            "metrics",
+            "--title",
+            "Multi-repo derived result",
+            "--provenance-quality",
+            "derived_from_fingerprinted",
+        )
+        artifact = json.loads(registered.stdout)
+        self.assertEqual(
+            artifact["analysis_commit"], freeze_event["provenance"]["analysis_commit"]
+        )
+        self.assertNotEqual(artifact["analysis_commit"], runtime_commit)
+        self.assertEqual(artifact["provenance_event_id"], freeze_event["id"])
+
         self.run_command("git", "-C", str(runtime), "commit", "--allow-empty", "-q", "-m", "drift")
         audit = self.run_script(
             "audit_research_state.py", "--root", str(self.root), "--json"

@@ -21,6 +21,8 @@
    时轮转；新热文档保留旧卷文件名、hash 与索引。
 4. 控制文档采用三层默认路径：每卡机器 registry；按需人工 review；只在决策/阶段边界更新热文档。
 5. tail 指标强制使用 `top-k frame RMSE` 与 `worst contiguous-k frame RMSE` 两个不同名称。
+6. 多仓 dogfood 发现 artifact 曾记录 canonical runtime commit，而非 experiment freeze 的 analysis
+   commit；注册器改为优先绑定最近的 `provenance_freeze` event，并保留其 event ID。
 
 ## 不变项
 

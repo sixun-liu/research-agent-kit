@@ -11,6 +11,7 @@ from research_state_lib import (
     append_jsonl,
     canonical_repo,
     git_snapshot,
+    load_jsonl,
     load_yaml,
     next_id,
     resolve_project_path,
@@ -42,7 +43,24 @@ def main() -> int:
         raise SystemExit(f"Artifact does not exist: {artifact_path}")
 
     state = load_yaml(root / "research" / "project_state.yaml")
-    snapshot = git_snapshot(canonical_repo(root, state))
+    freeze_events = [
+        record
+        for record in load_jsonl(root / "research" / "experiments.jsonl")
+        if record.get("record_type") == "experiment_event"
+        and record.get("experiment_id") == experiment_id
+        and record.get("event_type") == "provenance_freeze"
+    ]
+    freeze_event = freeze_events[-1] if freeze_events else None
+    if freeze_event:
+        provenance = freeze_event.get("provenance", {})
+        analysis_repo = provenance.get("analysis_repo")
+        analysis_commit = provenance.get("analysis_commit")
+        analysis_tracked_clean = provenance.get("analysis_tracked_clean")
+    else:
+        snapshot = git_snapshot(canonical_repo(root, state))
+        analysis_repo = snapshot["repo"]
+        analysis_commit = snapshot["commit"]
+        analysis_tracked_clean = snapshot["tracked_clean"]
     registry = root / "research" / "artifacts.jsonl"
     record = {
         "record_type": "artifact",
@@ -57,8 +75,10 @@ def main() -> int:
         "sha256": sha256_file(artifact_path) if artifact_path.is_file() else None,
         "exists_at_registration": True,
         "provenance_quality": args.provenance_quality,
-        "analysis_commit": snapshot["commit"],
-        "analysis_tracked_clean": snapshot["tracked_clean"],
+        "analysis_repo": analysis_repo,
+        "analysis_commit": analysis_commit,
+        "analysis_tracked_clean": analysis_tracked_clean,
+        "provenance_event_id": freeze_event.get("id") if freeze_event else None,
         "human_review": args.human_review,
     }
     append_jsonl(registry, record)
