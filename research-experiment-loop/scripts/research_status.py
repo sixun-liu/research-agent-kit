@@ -219,6 +219,7 @@ def main() -> int:
     open_tasks.sort(key=lambda value: (str(value.get("priority")), str(value.get("id"))))
 
     pending_reviews = []
+    pending_user_acknowledgements = []
     orphan_candidates: list[tuple[str, str]] = []
     legacy_open_statuses = {
         "active",
@@ -248,6 +249,11 @@ def main() -> int:
             and latest.get("human_visual_confirmation") == "pending"
         ):
             pending_reviews.append(experiment_id)
+        if (
+            latest.get("status") in TERMINAL_EXPERIMENT_STATUSES
+            and latest.get("user_acknowledgement") == "pending"
+        ):
+            pending_user_acknowledgements.append(experiment_id)
     orphan_open_experiments = [
         experiment_id
         for _, experiment_id in sorted(orphan_candidates, reverse=True)
@@ -280,6 +286,7 @@ def main() -> int:
         "orphan_open_experiments": orphan_open_experiments,
         "open_tasks": open_tasks,
         "pending_human_reviews": pending_reviews,
+        "pending_user_acknowledgements": pending_user_acknowledgements,
         "scheduler_available": scheduler.get("available", False),
         "scheduler_reason": scheduler.get("reason"),
         "recommendations": recommendations,
@@ -311,6 +318,7 @@ def main() -> int:
     print(f"Open scheduler tasks: {len(open_tasks)}")
     print(f"Orphan open experiments: {len(orphan_open_experiments)}")
     print(f"Pending human reviews: {len(pending_reviews)}")
+    print(f"Pending user acknowledgements: {len(pending_user_acknowledgements)}")
     print(
         f"Strict audit: {'ok' if audit.get('strict_ok') else 'needs attention'} "
         f"({len(audit.get('errors', []))} errors, {len(audit.get('warnings', []))} warnings)"

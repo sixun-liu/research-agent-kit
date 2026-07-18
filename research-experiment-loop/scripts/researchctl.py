@@ -33,6 +33,7 @@ SCRIPT_COMMANDS = {
     "artifact": "register_artifact.py",
     "claim": "register_claim.py",
     "close": "close_experiment.py",
+    "ack": "acknowledge_result.py",
     "schedule": "evaluate_research_scheduler.py",
     "task": "complete_research_task.py",
     "reconcile": "reconcile_experiment.py",
@@ -60,6 +61,7 @@ COMMAND_GROUPS = (
             ("observe", "append post-run observations separately from interpretation"),
             ("artifact", "register an existing evidence artifact"),
             ("close", "close the cycle with evidence, limitations, and one next question"),
+            ("ack", "record whether the user knows and accepts or disputes a result"),
         ),
     ),
     (
@@ -168,6 +170,7 @@ def compact_row(kind: str, row: dict[str, Any]) -> str:
                 row.get("id"),
                 row.get("status"),
                 row.get("decision"),
+                row.get("user_acknowledgement"),
                 row.get("cycle_class", "formal"),
                 row.get("hypothesis_family"),
                 row.get("title"),

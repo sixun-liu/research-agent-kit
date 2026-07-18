@@ -51,6 +51,12 @@ def main() -> int:
         "--completion-status", choices=("confirmed", "failed", "not_applicable")
     )
     parser.add_argument("--human-confirmation", choices=sorted(VALID_CONFIRMATIONS))
+    parser.add_argument(
+        "--user-acknowledgement",
+        choices=sorted(VALID_CONFIRMATIONS),
+        default="pending",
+        help="Whether the user has been briefed on and acknowledged this result",
+    )
     parser.add_argument("--scoreboard-status", choices=CHECKLIST_VALUES)
     parser.add_argument("--claim-status", choices=CHECKLIST_VALUES)
     parser.add_argument("--created-by")
@@ -202,6 +208,7 @@ def main() -> int:
         "expected_action_status": action_status,
         "completion_signal_status": completion_status,
         "human_visual_confirmation": human_confirmation,
+        "user_acknowledgement": args.user_acknowledgement,
         "closure_checklist": {
             "scoreboard": scoreboard_status,
             "claim_registry": claim_status,
@@ -227,6 +234,7 @@ def main() -> int:
                 f"- 限制：{'；'.join(limitations)}\n"
                 f"- 下一步：{args.next}\n"
                 f"- 人工确认：`{human_confirmation}`\n"
+                f"- 用户进展确认：`{args.user_acknowledgement}`\n"
                 f"- Scoreboard：`{scoreboard_status}`；Claim registry：`{claim_status}`\n"
             )
 

@@ -277,6 +277,9 @@ def main() -> int:
         confirmation = latest.get("human_visual_confirmation")
         if confirmation not in VALID_CONFIRMATIONS:
             errors.append(f"{experiment_id}: invalid human_visual_confirmation {confirmation!r}")
+        acknowledgement = latest.get("user_acknowledgement")
+        if acknowledgement is not None and acknowledgement not in VALID_CONFIRMATIONS:
+            errors.append(f"{experiment_id}: invalid user_acknowledgement {acknowledgement!r}")
         review = record.get("human_review_path")
         if review and not resolve_recorded_path(root, str(review), state).exists():
             errors.append(f"{experiment_id}: missing human review path {review}")
@@ -408,6 +411,12 @@ def main() -> int:
                 errors.append(f"{event.get('id')}: closure event lacks closure_checklist")
             else:
                 pending = [name for name, value in checklist.items() if value == "pending"]
+                latest = latest_experiment_state(
+                    experiments[str(event.get("experiment_id"))],
+                    events_by_experiment[str(event.get("experiment_id"))],
+                )
+                if latest.get("human_visual_confirmation") != "pending":
+                    pending = [name for name in pending if name != "human_review"]
                 if pending:
                     warnings.append(f"{event.get('experiment_id')}: closure checklist pending: {', '.join(pending)}")
                 if decision == "promote" and pending:
@@ -436,6 +445,19 @@ def main() -> int:
                     or not str(event.get("practice_output") or "").strip()
                 ):
                     errors.append(f"{event.get('id')}: mixed closure lacks theory/practice outputs")
+        if event.get("event_type") == "user_acknowledgement":
+            acknowledgement = event.get("user_acknowledgement")
+            if acknowledgement not in VALID_CONFIRMATIONS:
+                errors.append(
+                    f"{event.get('id')}: invalid user_acknowledgement {acknowledgement!r}"
+                )
+            if not str(event.get("note") or "").strip():
+                errors.append(f"{event.get('id')}: user acknowledgement lacks note")
+            visual = event.get("human_visual_confirmation")
+            if visual is not None and visual not in VALID_CONFIRMATIONS:
+                errors.append(
+                    f"{event.get('id')}: invalid human_visual_confirmation {visual!r}"
+                )
         if event.get("event_type") == "checkpoint":
             if not str(event.get("note") or "").strip():
                 errors.append(f"{event.get('id')}: checkpoint lacks note")

@@ -101,6 +101,12 @@ Read `references/evidence-and-verdicts.md` before making a strong positive or ne
 
 Create a compact figure or sheet at the project's stable review path. Link the original artifacts rather than copying entire result trees. Explicitly record whether the user reviewed it. Register actual artifacts with `scripts/register_artifact.py`; do not register placeholders.
 
+Keep result awareness separate from visual confirmation. A closed new experiment defaults to
+`user_acknowledgement=pending` until its substantive result has been briefed to the user. Use
+`researchctl ack EXP-#### --status confirmed|disagreed --note ...` after the user responds; add
+`--visual-confirmation` only when the user actually inspected the visual artifact. Never infer either
+state from artifact creation or an agent-only review.
+
 ### 7. Judge Symmetrically
 
 Apply the same provenance and evidence threshold to expected and unexpected results. Before claiming a signal is intrinsically weak, separate:
@@ -115,7 +121,7 @@ Apply the same provenance and evidence threshold to expected and unexpected resu
 
 Use `scripts/record_observation.py` for the post-run data walk. Record observations separately from interpretation, including unexpected spatial or tail behavior even when it was outside the hypothesis.
 
-Close with `scripts/close_experiment.py`: verify that the expected action and completion signals occurred, then set the scientific decision, limitations, artifacts, human-review state, scoreboard/claim closure, and exactly one next discriminating question. An absent action cannot support a method verdict. Run the strict audit after closure. Promote only when the project-specific gate is met.
+Close with `scripts/close_experiment.py`: verify that the expected action and completion signals occurred, then set the scientific decision, limitations, artifacts, human-review state, user-acknowledgement state, scoreboard/claim closure, and exactly one next discriminating question. An absent action cannot support a method verdict. Run the strict audit after closure. Promote only when the project-specific gate is met.
 
 ### 9. Evaluate Cross-Cycle Interrupts
 
@@ -160,6 +166,7 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `scripts/register_artifact.py`: artifact provenance registration.
 - `scripts/register_claim.py`: evidence-linked claim registration or supersession.
 - `scripts/close_experiment.py`: closure event and active-state cleanup.
+- `scripts/acknowledge_result.py`: append-only user result acknowledgement with optional visual confirmation.
 - `scripts/evaluate_research_scheduler.py`: read-only interrupt evaluation and explicit advisory enqueue.
 - `scripts/complete_research_task.py`: advisory task closure with artifact/insight links.
 - `scripts/reconcile_experiment.py`: explicit orphan adoption or evidence-backed legacy state repair.

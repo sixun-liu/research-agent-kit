@@ -238,6 +238,7 @@ def main() -> int:
         "compute_policy": "lowest-cost evidence required before expensive launch",
         "human_review_path": str(review_dir),
         "human_visual_confirmation": "pending",
+        "user_acknowledgement": "pending",
         "verdict": None,
     }
     record.update(attribution_fields(args.created_by))
@@ -261,7 +262,7 @@ def main() -> int:
     card_path.write_text(
         f"""# {experiment_id}：{args.title}
 
-状态：`preregistered`，高成本运行：`not approved`，人工看图：`pending`。
+状态：`preregistered`，高成本运行：`not approved`，用户知情：`pending`，人工看图：`pending`。
 
 ## 一句话问题
 

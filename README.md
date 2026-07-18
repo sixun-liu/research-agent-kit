@@ -83,6 +83,7 @@ status
   -> observe         运行后分开记录观察与解释
   -> artifact        登记真实图、表、dump 或机器结果
   -> close           写裁决、限制和唯一下一问题
+  -> ack             用户回应后记录结果知情；可选同时记录亲眼看图
   -> schedule        评估是否需要反思、理论同步、实践同步或人工看图
 ```
 
@@ -93,6 +94,7 @@ researchctl --help
 researchctl help new
 researchctl help freeze
 researchctl help close
+researchctl help ack
 ```
 
 诊断性实验可从低负担模板开始：
@@ -121,6 +123,15 @@ researchctl find "mapping ghost"
 `PLAN/TODO/CURRENT_STATE` 是人工控制入口；`project_state.yaml` 和 JSONL registry 是机器真源。
 不要手工维护重复的实验索引，也不要在每个生命周期命令后机械改写所有 Markdown。控制文档采用
 事件触发更新，规范见 `references/control-docs.md`。
+
+新结案默认 `user_acknowledgement=pending`，表示结果尚未与用户闭环；它与
+`human_visual_confirmation` 独立。用户确认数字或结论后运行：
+
+```bash
+researchctl ack EXP-0001 --status confirmed --note "用户已确认结果口径"
+```
+
+只有用户确实查看图像时才增加 `--visual-confirmation confirmed`。
 
 多仓项目在 `research/repositories.yaml` 分别声明 control、runtime、workflow 和 third-party。
 `new`/`freeze` 自动记录各仓实际 commit 并拒绝 pinned commit drift。协作身份可通过

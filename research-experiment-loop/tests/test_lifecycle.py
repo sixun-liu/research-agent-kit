@@ -197,6 +197,7 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertIn("Recover and inspect", overview.stdout)
         self.assertIn("hygiene", overview.stdout)
         self.assertIn("docs", overview.stdout)
+        self.assertIn("ack", overview.stdout)
         self.assertIn("Typical cycle", overview.stdout)
         command = self.run_script("researchctl.py", "help", "new")
         self.assertIn("--template", command.stdout)
@@ -416,6 +417,69 @@ class ResearchLifecycleTest(unittest.TestCase):
         value = json.loads(status.stdout)
         self.assertFalse(value["audit"]["strict_ok"])
         self.assertEqual(value["next_action"]["action"], f"human_review:{experiment_id}")
+        self.assertIn(experiment_id, value["pending_user_acknowledgements"])
+
+        acknowledgement = self.run_script(
+            "acknowledge_result.py",
+            "--root",
+            str(self.root),
+            "--experiment-id",
+            experiment_id,
+            "--status",
+            "confirmed",
+            "--note",
+            "The user knows the numerical result; visual review is still pending.",
+            "--created-by",
+            "codex",
+            "--approved-by",
+            "user",
+        )
+        acknowledgement_event = json.loads(acknowledgement.stdout)
+        self.assertEqual(acknowledgement_event["user_acknowledgement"], "confirmed")
+        self.assertNotIn("human_visual_confirmation", acknowledgement_event)
+
+        status_after_ack = self.run_script(
+            "research_status.py", "--root", str(self.root), "--json"
+        )
+        value_after_ack = json.loads(status_after_ack.stdout)
+        self.assertNotIn(experiment_id, value_after_ack["pending_user_acknowledgements"])
+        self.assertIn(experiment_id, value_after_ack["pending_human_reviews"])
+
+        visual_ack = self.run_script(
+            "researchctl.py",
+            "ack",
+            "--root",
+            str(self.root),
+            "--experiment-id",
+            experiment_id,
+            "--status",
+            "confirmed",
+            "--note",
+            "The user reviewed the compact figure and confirmed the observation.",
+            "--visual-confirmation",
+            "confirmed",
+        )
+        self.assertEqual(
+            json.loads(visual_ack.stdout)["human_visual_confirmation"], "confirmed"
+        )
+
+        final_status = self.run_script(
+            "research_status.py", "--root", str(self.root), "--json"
+        )
+        final_value = json.loads(final_status.stdout)
+        self.assertNotIn(experiment_id, final_value["pending_human_reviews"])
+        self.assertNotIn(experiment_id, final_value["pending_user_acknowledgements"])
+        self.assertFalse(
+            any(
+                item == f"{experiment_id}: closure checklist pending: human_review"
+                for item in final_value["audit"]["warnings"]
+            )
+        )
+
+        card = (self.root / "research" / "cards" / f"{experiment_id}.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("用户进展确认：`confirmed`", card)
 
     def test_understanding_stage_precedes_replication_baseline(self) -> None:
         self.run_script(

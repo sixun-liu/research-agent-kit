@@ -160,7 +160,13 @@ def latest_experiment_state(
     ):
         if event.get("experiment_id") != experiment.get("id"):
             continue
-        for key in ("status", "verdict", "decision", "human_visual_confirmation"):
+        for key in (
+            "status",
+            "verdict",
+            "decision",
+            "human_visual_confirmation",
+            "user_acknowledgement",
+        ):
             if event.get(key) is not None:
                 value[key] = event[key]
         value["updated_at"] = event.get("created_at", value.get("updated_at"))

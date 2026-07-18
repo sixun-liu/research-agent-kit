@@ -145,6 +145,17 @@ compute delta；结案默认从 checkpoint 汇总 compute，并从预注册时�
 占位图。每个 experiment 记录 `human_visual_confirmation`：`pending`、`confirmed`、
 `disagreed` 或 `not_required`。
 
+结果知情与亲眼看图是两个不同状态。新实验额外记录 `user_acknowledgement`，使用同一组状态值：
+
+- `pending`：结果已产生，但尚未获得用户明确回应；默认按“用户不知道该进展”处理；
+- `confirmed`：用户已获知并确认当前记录准确；
+- `disagreed`：用户已获知，但不同意观察或解释，后续必须保留其说明；
+- `not_required`：纯维护、无用户决策价值的控制事件。
+
+使用 `researchctl ack EXP-#### --status ... --note ...` 追加事件，不回写历史 closure。
+只有用户确实看过图时才同时传入 `--visual-confirmation`。agent 自己看图、生成 figure 或在回复中
+提到结果，都不能自动把任一状态改成 `confirmed`。
+
 ## Git 纪律
 
 - 明确 control/runtime/workflow/third-party/artifact-store 五类角色，各自记录 remote、branch、commit 和 dirty state。
