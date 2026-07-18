@@ -77,7 +77,7 @@ def main() -> int:
         "# DEVLOG\n\n"
         f"> Updated: {now}\n"
         f"> Maintainer: {args.created_by}\n"
-        "> Source of truth: research/experiments.jsonl\n"
+        "> Source of truth: decision synthesis linked to research IDs\n"
         "> Current volume: `DEVLOG.md`\n"
         f"> Previous volume: `{relative_archive}`\n\n"
         "本文件只追加当前卷的持久决策、协议变化和正式裁决。逐实验机器事实见 "
