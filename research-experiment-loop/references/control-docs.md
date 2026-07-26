@@ -97,6 +97,21 @@ references 或控制文档。不要让两个 agent 同时直接修改 `CURRENT_S
 - freeze 前分支和 commit 必须已推送；freeze 后不 rebase、squash 或 force-push。
 - DEVLOG 不重复每个 commit。只有行为、协议、迁移或裁决与 Git 状态相关时记录 branch/commit。
 
+### 语义时间节点
+
+每条机器记录都应有 UTC `created_at`，但普通时间戳不能替代语义边界。方法 contract、评测协议、
+宿主 adapter、数据/GT 口径、canonical 存储真源，或 workflow schema/agent 权限发生承重变化时，
+项目应开启新的 `epoch_id`，并记录：
+
+- `started_at`、触发变化、前一 epoch；
+- 当前 method/protocol/storage/workflow contract 或 commit；
+- 哪些旧 artifact 仍兼容，哪些降为 historical/invalid；
+- 恢复或 supersede 关系。
+
+后续 formal freeze、coverage manifest 和新 artifact 同时携带 `created_at + epoch_id`。不要按日期目录
+推测 artifact 的方法语义，也不要追溯给旧结果补上新 epoch；无法归属的旧结果保持 historical。
+epoch 只在上述承重边界变化时创建，普通实验、重复 run、文档措辞和不改变行为的修复不换 epoch。
+
 ## 7. 日报
 
 日报从 registry、DEVLOG、scoreboard 和 run STATUS 汇总，不产生新事实。推荐结构：今日目标、完成与
