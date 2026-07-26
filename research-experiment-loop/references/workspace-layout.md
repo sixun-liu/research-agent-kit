@@ -9,8 +9,9 @@
 3. 数据盘模板
 4. 宽度与深度软约束
 5. Staging、canonical 与 archive
-6. 整理流程
-7. 反模式
+6. Coverage survey 与冷归档
+7. 整理流程
+8. 反模式
 
 ## 1. 分层原则
 
@@ -120,7 +121,27 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 
 `archive/` 不是垃圾桶。移入前记录关闭原因、索引入口和恢复方式。
 
-## 6. 整理流程
+## 6. Coverage survey 与冷归档
+
+跨宿主、跨数据集或跨协议补表前，先维护机器可读 coverage manifest。每个格至少记录
+`current`、`historical`、`invalid`、`missing` 或 `not_applicable`，以及 host、sequence、arm、
+protocol、commit/config 和 artifact 路径。目录存在只说明可能有资产，不能直接算 evidence；只有
+审计后仍为 `missing` 的格才进入 fresh-run 队列。
+
+大体积 run 冷归档时，把上传验证和本地删除授权拆成两个状态：
+
+1. `uploaded_verified`：远端大小与本地归档一致，归档 SHA256 通过，且至少一次远端回下载可解包；
+2. `evidence_capsule_ready`：本地保留 config、fingerprint、summary/metrics、trajectory、runtime
+   账和必要 review 的小型证据包；
+3. `reference_audit_passed`：registry、文档、脚本和 active campaign 不再直接依赖待删 payload；
+4. `deletion_authorized`：前三项全部通过，并记录远端路径、恢复命令、manifest 和批准者。
+
+`uploaded_verified` 不自动推出 `deletion_authorized`。删除时优先只移除 `video.npz`、checkpoint、
+全帧 dump、旧 mapping 全量 render 等大 payload，保留证据包和路径别名。跨宿主 survey 的 run raw
+与 derived artifact 必须分账：raw 由宿主/EXP/run-tag 定位，图表和 verdict 由 artifact registry
+定位，不能让一个模糊 output 目录同时充当两者真源。
+
+## 7. 整理流程
 
 只在实验边界整理：
 
@@ -134,7 +155,7 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 
 同一 frozen dump -> analysis -> validation 周期中禁止重排路径。
 
-## 7. 反模式
+## 8. 反模式
 
 - 根目录出现 `final2.csv`、`new_plot.png`、`tmp.md`；
 - `docs/` 同时承担文献、日报、运行日志和正式结果；
@@ -143,4 +164,3 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 - 同一状态同时手写进 README、TODO、STATUS 和多个索引；
 - 软链接让 staging 看起来像 canonical references；
 - 为“整齐”移动 active run 或清理未登记 artifact。
-
