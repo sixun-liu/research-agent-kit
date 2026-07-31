@@ -10,7 +10,7 @@
 | `INTEGRITY` | P0 | 结果出现但未冻结、invalid provenance | 仪器/配置裁决；禁止解释结果 |
 | `BREAKTHROUGH` | P1 | 未处理的反直觉观察 | 替代解释、最低成本重复、一个判别实验 |
 | `REFLECT` | P2 | 同假说族连续负例或长期无进展 | 共同失败机制、因果图、一个下一实验 |
-| `INTUITION` | P3 | 长期无进展、局部搜索疑似耗尽 | 盲数据漫游/跨域类比、最多三个假说、一个最低成本 probe |
+| `INTUITION` | P3 | 重复局部失败、因果矛盾或局部搜索疑似耗尽 | 每条给出不变量/机制/可证伪预测/最低成本判别；最多三个假说，只选一个 probe |
 | `PRACTICE_SYNC` | P2 | 连续理论循环 | 验证最新理论预测的最低成本干预 |
 | `THEORY_SYNC` | P2 | 连续实践循环 | 可证伪机制预测，不是结果复述 |
 | `SYNTHESIS` | P3 | 多轮未做阶段综合 | 主要矛盾、baseline、parked lanes、退出门更新 |
@@ -56,3 +56,6 @@ BREAKTHROUGH 或 THEORY/PRACTICE_SYNC，最后最多保留三条候选并用最�
 
 `discussion_root` 是草稿接口。子 agent 原始意见和发散材料留在那里；只有主 agent 综合后的
 实验、insight 或 claim 才进入正典 registry。
+
+`INTUITION` 不是自由 brainstorm 的同义词。它必须改变解释层级或引入可检验的不变量；仅替换归一化、
+阈值或名称的候选不计为新路线。未通过 synthetic/Workbench 判别时，不创建 Formal 实验。

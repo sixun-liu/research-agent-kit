@@ -48,7 +48,10 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
     autonomous goal blocked, run the bounded replanning interrupt in
     `references/unattended-replanning.md`: freeze the evidence, invoke reflection or constrained
     intuition, retain at most three falsifiable routes, and select one through the cheapest evidence
-    gate. Only repeated replans with no legal candidate justify a global block.
+    gate. A constrained-intuition route must state one invariant, one proposed mechanism, one
+    falsifiable prediction, and one cheapest discriminating test; intuition does not waive
+    provenance or evidence gates. Only repeated replans with no legal candidate justify a global
+    block.
 12. Never infer that a user is away from silence. For explicitly unattended compute, arm the local
     contract with `researchctl unattended`; shutdown remains off by default and terminal handling
     requires checkpoint, no-active-experiment, and no-active-process confirmations.
