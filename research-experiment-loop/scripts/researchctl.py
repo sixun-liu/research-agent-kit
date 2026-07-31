@@ -40,6 +40,7 @@ SCRIPT_COMMANDS = {
     "reconcile": "reconcile_experiment.py",
     "relocate": "relocate_project.py",
     "rotate-devlog": "archive_devlog.py",
+    "unattended": "manage_unattended_session.py",
 }
 QUERY_COMMANDS = {"list", "show", "find", "next"}
 COMMAND_GROUPS = (
@@ -77,6 +78,7 @@ COMMAND_GROUPS = (
             ("reconcile", "repair explicit legacy lifecycle state"),
             ("relocate", "relocate paths without rewriting append-only history"),
             ("rotate-devlog", "archive an oversized hot DEVLOG and open a linked current volume"),
+            ("unattended", "arm, replan, close, or disarm an unattended compute session"),
         ),
     ),
 )

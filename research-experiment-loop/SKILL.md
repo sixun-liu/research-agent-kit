@@ -44,6 +44,14 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
    Use `researchctl focus` for a primary-problem change that does not alter stage/baseline. Use
    `--review-policy not_required` for cards with no spatial or visual claim, and rotate an oversized
    tracked-clean DEVLOG only at an experiment boundary.
+11. Treat a branch stop as a replanning trigger, not a project-level block. Before declaring an
+    autonomous goal blocked, run the bounded replanning interrupt in
+    `references/unattended-replanning.md`: freeze the evidence, invoke reflection or constrained
+    intuition, retain at most three falsifiable routes, and select one through the cheapest evidence
+    gate. Only repeated replans with no legal candidate justify a global block.
+12. Never infer that a user is away from silence. For explicitly unattended compute, arm the local
+    contract with `researchctl unattended`; shutdown remains off by default and terminal handling
+    requires checkpoint, no-active-experiment, and no-active-process confirmations.
 
 Project instructions always override this generic workflow.
 
@@ -149,6 +157,19 @@ For a long active run, append a cheap `scripts/record_checkpoint.py` event at a 
 The scheduler may then detect wall/compute stagnation before closure. A checkpoint never stops the
 process or authorizes a scientific verdict.
 
+### 10. Replan Before Global Blocking
+
+If a route closes and no preregistered next card remains, pause new GPU launches and run a bounded
+replanning interrupt. Use the current positive/negative evidence, first divergence, failure axis,
+parked lanes, cost envelope, and forbidden inputs. Reflection, constrained intuition, breakthrough
+review, theory/practice synchronization, Oracle, and surgical diagnostics are available cognitive
+operations; they do not waive evidence gates. Retain at most three routes and select one cheapest
+discriminating probe. A single exhausted formula family is not a blocked Goal.
+
+For an explicitly unattended session, record each interrupt with `researchctl unattended replan`.
+Only after the configured number of recent replans produce no legal candidate may terminal blocked
+handling run. Read `references/unattended-replanning.md` before arming shutdown.
+
 ## Use Subagents Deliberately
 
 Subagents may act as read-only scout, blind visual observer, mechanism red-team, provenance auditor, or synthesis reviewer. Give each a narrow question and immutable inputs. The main agent retains code changes, evidence merging, and final scientific judgment.
@@ -169,6 +190,7 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `references/gpf-research-implementation-adapter.md`: bounded mapping from the Claude GPF research-implementation workflow into this lifecycle.
 - `references/stage-and-lifecycle.md`: stage transitions, canonical baselines, lifecycle commands, and domain profiles.
 - `references/research-scheduler.md`: cross-cycle triggers, priorities, task contracts, and creativity guardrails.
+- `references/unattended-replanning.md`: branch-to-route replanning and explicit unattended shutdown safety.
 - `references/method-patterns.md`: reusable Oracle, surgical, replay, fault-injection, canary, and control patterns.
 - `scripts/init_research_state.py`: non-destructive project bootstrap.
 - `scripts/researchctl.py`: unified command dispatcher plus dynamic list/show/find/next index.
@@ -187,6 +209,7 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `scripts/reconcile_experiment.py`: explicit orphan adoption or evidence-backed legacy state repair.
 - `scripts/relocate_project.py`: commit-checked project relocation with historical path aliases.
 - `scripts/research_status.py`: read-only compact project, experiment, review, task, and scheduler view.
+- `scripts/manage_unattended_session.py`: explicit local arm/replan/terminal/disarm contract.
 - `scripts/audit_research_state.py`: schema, references, paths, and Git audit.
 - `scripts/audit_workspace_hygiene.py`: read-only Git, naming, large-file, cache, and root-layout audit.
 - `scripts/audit_control_docs.py`: read-only metadata, structure, TODO, DEVLOG, stage, and review-pointer audit.

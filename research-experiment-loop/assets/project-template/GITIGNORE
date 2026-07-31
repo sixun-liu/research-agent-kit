@@ -27,4 +27,4 @@ checkpoints/
 # Local tooling
 .DS_Store
 MUJOCO_LOG.TXT
-
+.research-runtime/

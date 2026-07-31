@@ -7,6 +7,7 @@
 - `research-experiment-loop/`：阶段收敛、canonical baseline、实验预注册、冻结 provenance、
   证据四联、轻量诊断模板、长任务 checkpoint、跨循环中断调度、理论/实践平衡、数据散步、
   artifact/claim 注册、动态索引、机器审计和人工 review 入口；日常统一从 `researchctl.py` 进入。
+  分支停止后的再规划中断和显式无人值守关机契约同样通过该入口管理。
 
 论文项目使用完整阶段：
 
@@ -85,6 +86,7 @@ status
   -> close           写裁决、限制和唯一下一问题
   -> ack             用户回应后记录结果知情；可选同时记录亲眼看图
   -> schedule        评估是否需要反思、理论同步、实践同步或人工看图
+  -> unattended      显式长任务的 arm、再规划记录、终端策略和取消
 ```
 
 每个命令的参数使用统一帮助入口查询：
@@ -95,6 +97,7 @@ researchctl help new
 researchctl help freeze
 researchctl help close
 researchctl help ack
+researchctl help unattended
 ```
 
 诊断性实验可从低负担模板开始：
@@ -123,6 +126,10 @@ researchctl find "mapping ghost"
 `PLAN/TODO/CURRENT_STATE` 是人工控制入口；`project_state.yaml` 和 JSONL registry 是机器真源。
 不要手工维护重复的实验索引，也不要在每个生命周期命令后机械改写所有 Markdown。控制文档采用
 事件触发更新，规范见 `references/control-docs.md`。
+
+单个候选命中停止门后，先执行 `references/unattended-replanning.md` 的再规划中断，不直接把长期 Goal
+标为 blocked。只有用户明确离开并执行 `researchctl unattended arm --on-terminal shutdown` 后，真正的
+Goal complete/blocked 才会触发带宽限期的关机；该能力默认关闭，不根据用户沉默推断在线状态。
 
 只改变当前问题而不重新冻结 stage/baseline 时使用：
 

@@ -53,6 +53,10 @@ validation、`git diff --check` 和安装检查，再在非 active 项目或下�
 安全、成本或外部写入 hook 永远默认关闭。任何更新都不能扩大 agent 的服务器执行权、外部发布权或
 科学裁决权，除非项目所有者明确修改项目契约。
 
+无人值守关机属于高风险外部副作用：只能通过项目级显式采用和每次会话显式 arm 开启，不得根据用户
+沉默、时间推断或全局安装状态自动生效。实现必须支持 dry-run、宽限期、取消、活动实验 fail-closed 和
+回滚；再规划规则不能自动扩大 Goal 的科学授权范围。
+
 ## 5. 版本与采用
 
 使用 SemVer annotated tag：
@@ -87,4 +91,3 @@ profile/reference，把异常流程留在按需文档。
 4. 至少一个实际项目完成边界 dogfood；
 5. annotated tag 不移动，发布 commit 已推送；
 6. 项目不会自动跟随 `main`、`latest` 或可移动软链接升级。
-
