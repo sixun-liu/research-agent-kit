@@ -178,8 +178,10 @@ artifact。一次性日报 ZIP 应带 source manifest 和 hash，并明确其 pr
 7. 复查 Git、registry、review 入口和可恢复性。
 
 同文件系统原子改名也不能跳过 provenance 检查。迁移 alias 至少记录旧路径、新路径、创建时间、
-owner、受影响的 worktree/环境/registry 和退出条件。移除 alias 前必须证明当前 manifests 和执行脚本
-已使用新 canonical 路径，并完成至少一次恢复或新实验 smoke；历史 append-only 路径不追溯改写。
+owner、受影响的 worktree/环境/registry 和退出条件。移除 alias 需要用户批准，并证明当前 manifests、
+执行脚本和已知消费者已使用新 canonical 路径；验证强度按风险选择，可以是 consumer audit、路径映射
+复核和一次可执行恢复检查，不强制等待完整新实验周期。环境前缀、linked worktree 或仍在使用旧路径的
+消费者必须完成对应 relocation/recovery smoke。历史 append-only 路径不追溯改写。
 
 同一 frozen dump -> analysis -> validation 周期中禁止重排路径。
 
