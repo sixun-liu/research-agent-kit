@@ -12,7 +12,8 @@
 3. 不修改训练代码、配置、环境变量、优先级、checkpoint 或 run 信标；
 4. 只写新建的 `<run>/efficiency/`，不写 trainer 日志和 metrics；
 5. monitor 失败、停止或缺少 GPU 字段不能改变 trainer 状态、实验完成门或科学裁决；
-6. 默认每 5 秒采样，不递归扫描 run、dataset 或 artifact 目录。
+6. 默认每 5 秒采样，不递归扫描 run、dataset 或 artifact 目录；两次采样间只做 0.5 秒一次的 PID
+   identity/liveness 检查，以便 trainer 结束后及时自行收尾，不增加 `nvidia-smi` 查询频率。
 
 runner 可以在 trainer 已成功启动后另行启动 monitor，但必须把两者当作独立进程。停止 monitor 不能
 成为停止 trainer 的手段；正式 run 的生命周期仍由项目 runner、信标和 GPU 进程审计负责。

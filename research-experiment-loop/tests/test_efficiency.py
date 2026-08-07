@@ -68,6 +68,7 @@ class EfficiencyMonitorTest(unittest.TestCase):
         self.assertTrue(ready.exists())
         output = self.root / "efficiency-normal"
         environment = dict(os.environ, FAKE_TARGET_PID=str(target.pid))
+        monitor_started = time.monotonic()
         subprocess.run(
             [
                 sys.executable,
@@ -80,7 +81,7 @@ class EfficiencyMonitorTest(unittest.TestCase):
                 "--output-dir",
                 str(output),
                 "--interval-s",
-                "0.05",
+                "5",
                 "--nvidia-smi",
                 str(self.fake_smi),
             ],
@@ -89,15 +90,18 @@ class EfficiencyMonitorTest(unittest.TestCase):
             capture_output=True,
             check=True,
         )
+        monitor_wall_s = time.monotonic() - monitor_started
         self.assertEqual(target.wait(timeout=2), 0)
         self.assertTrue(completed.exists())
         self.assertFalse(signaled.exists())
+        self.assertLess(monitor_wall_s, 2.0)
         summary = json.loads((output / "efficiency_summary.json").read_text(encoding="utf-8"))
         self.assertEqual(summary["observer_mode"], "attach-only")
         self.assertEqual(summary["termination"]["reason"], "target_exited")
         self.assertTrue(summary["termination"]["target_was_never_signaled_or_controlled"])
         self.assertEqual(summary["gpu"]["process_memory_peak_mib"], 123.0)
         self.assertIsNone(summary["gpu"]["memory_controller_util_median_pct"])
+        self.assertLess(summary["timing"]["monitor_wall_s"], 2.0)
 
     def test_stopping_monitor_leaves_target_running(self) -> None:
         target = self.start_target("import time; time.sleep(5)")

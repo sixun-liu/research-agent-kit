@@ -122,14 +122,10 @@ def gpu_snapshot(
 
 
 def target_snapshot(pid: int, create_time: float) -> dict[str, Any]:
+    if not target_is_alive(pid, create_time):
+        return {"alive": False, "pids": set(), "cpu_s": 0.0, "rss": 0}
     try:
         root = psutil.Process(pid)
-        if (
-            not root.is_running()
-            or root.status() == psutil.STATUS_ZOMBIE
-            or not math.isclose(root.create_time(), create_time, abs_tol=1e-3)
-        ):
-            return {"alive": False, "pids": set(), "cpu_s": 0.0, "rss": 0}
         processes = [root, *root.children(recursive=True)]
     except psutil.Error:
         return {"alive": False, "pids": set(), "cpu_s": 0.0, "rss": 0}
@@ -146,6 +142,18 @@ def target_snapshot(pid: int, create_time: float) -> dict[str, Any]:
         except psutil.Error:
             continue
     return {"alive": True, "pids": pids, "cpu_s": cpu_s, "rss": rss}
+
+
+def target_is_alive(pid: int, create_time: float) -> bool:
+    try:
+        process = psutil.Process(pid)
+        return (
+            process.is_running()
+            and process.status() != psutil.STATUS_ZOMBIE
+            and math.isclose(process.create_time(), create_time, abs_tol=1e-3)
+        )
+    except psutil.Error:
+        return False
 
 
 def percentile(values: list[float], fraction: float) -> float | None:
@@ -199,6 +207,7 @@ def summarize(
     target_create_time: float,
     termination_reason: str,
     received_signals: list[int],
+    monitor_wall_s: float,
 ) -> dict[str, Any]:
     alive_rows = [row for row in rows if row.get("target_alive")]
     last_gpu = next(
@@ -234,6 +243,7 @@ def summarize(
         "metadata": metadata,
         "timing": {
             "observed_wall_s": rows[-1]["elapsed_s"] if rows else 0.0,
+            "monitor_wall_s": monitor_wall_s,
             "compile_s": None,
             "steady_train_s": None,
         },
@@ -272,6 +282,7 @@ def summarize(
         },
         "sampling": {
             "interval_s": args.interval_s,
+            "liveness_interval_s": args.liveness_interval_s,
             "sample_count": len(rows),
             "target_alive_sample_count": len(alive_rows),
             "sample_duration_p95_s": percentile(
@@ -294,6 +305,7 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--metadata", type=Path)
     parser.add_argument("--interval-s", type=float, default=5.0)
+    parser.add_argument("--liveness-interval-s", type=float, default=0.5)
     parser.add_argument("--gpu-index", type=int, default=0)
     parser.add_argument("--nvidia-smi", default="nvidia-smi")
     parser.add_argument("--query-timeout-s", type=float, default=3.0)
@@ -301,7 +313,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.pid <= 0:
         parser.error("--pid must be positive")
-    if args.interval_s <= 0 or args.query_timeout_s <= 0:
+    if args.interval_s <= 0 or args.liveness_interval_s <= 0 or args.query_timeout_s <= 0:
         parser.error("sampling intervals and timeouts must be positive")
     if args.max_samples is not None and args.max_samples < 1:
         parser.error("--max-samples must be positive")
@@ -350,6 +362,7 @@ def main() -> int:
                 "name": target_name,
             },
             "interval_s": args.interval_s,
+            "liveness_interval_s": args.liveness_interval_s,
             "gpu_index": args.gpu_index,
             "metadata": metadata,
             "non_interference": {
@@ -435,9 +448,21 @@ def main() -> int:
             if args.max_samples is not None and len(rows) >= args.max_samples:
                 termination_reason = "max_samples"
                 break
-            remaining = args.interval_s - (time.monotonic() - sample_start)
-            if stop_event.wait(max(remaining, 0.0)):
-                termination_reason = "monitor_signal"
+            next_sample_at = sample_start + args.interval_s
+            should_stop = False
+            while True:
+                remaining = next_sample_at - time.monotonic()
+                if remaining <= 0:
+                    break
+                if stop_event.wait(min(args.liveness_interval_s, remaining)):
+                    termination_reason = "monitor_signal"
+                    should_stop = True
+                    break
+                if not target_is_alive(args.pid, target_create_time):
+                    termination_reason = "target_exited"
+                    should_stop = True
+                    break
+            if should_stop:
                 break
 
     summary = summarize(
@@ -450,6 +475,7 @@ def main() -> int:
         target_create_time=target_create_time,
         termination_reason=termination_reason,
         received_signals=received_signals,
+        monitor_wall_s=time.monotonic() - started_monotonic,
     )
     write_json(summary_path, summary)
     return 0
