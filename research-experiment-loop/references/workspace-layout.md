@@ -169,7 +169,8 @@ artifact。一次性日报 ZIP 应带 source manifest 和 hash，并明确其 pr
 
 只在实验边界整理：
 
-1. 运行 `researchctl status`、strict audit 和 hygiene audit；
+1. 运行 `researchctl status`、strict audit 和项目 hygiene audit；采用人类优先稳定入口的非 Git
+   工作区另运行 `researchctl hygiene --root <data-root> --mode workspace`；
 2. 列出大小、tracked/untracked、路径引用和注册 artifact；
 3. 先写 relocation proposal，不直接移动；
 4. 对 registry 路径使用正式 relocate/alias 机制；

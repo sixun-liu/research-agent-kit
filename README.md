@@ -61,6 +61,7 @@ cd research-agent-kit
 researchctl status
 researchctl audit --strict
 researchctl hygiene --strict
+researchctl hygiene --root /path/to/data-root --mode workspace
 researchctl docs --strict
 researchctl next
 ```
@@ -68,6 +69,7 @@ researchctl next
 - `status`：恢复 stage、baseline、active experiment、review 和 scheduler 状态；
 - `audit --strict`：检查 registry、路径、Git commit 和生命周期闭环；
 - `hygiene --strict`：检查 control repo 的 Git、命名、未跟踪源码、大文件、cache 和根目录布局；
+- `hygiene --mode workspace`：只读检查非 Git 数据盘根级入口、大小写冲突和 compatibility alias；
 - `docs --strict`：检查热控制文档格式、职责边界、TODO/DEVLOG 和人工复核指针；
 - `next`：只给出当前控制面的下一动作，不自动启动实验。
 
