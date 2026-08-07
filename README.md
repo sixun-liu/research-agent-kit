@@ -54,7 +54,8 @@ cd research-agent-kit
 - `$CODEX_HOME/skills/research-experiment-loop`；
 - `~/.local/bin/researchctl`，可用 `--bin-dir` 改到其他 PATH 目录。
 
-依赖为 Python 3、Git 和 PyYAML。已有目标若不是本仓库的软链接，安装器会拒绝覆盖。
+核心依赖为 Python 3、Git 和 PyYAML。可选的 attach-only 效率监控另需 `psutil` 和系统
+`nvidia-smi`；未使用该模块时不需要安装额外依赖。已有目标若不是本仓库的软链接，安装器会拒绝覆盖。
 
 ## 一分钟开始
 

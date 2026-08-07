@@ -46,6 +46,7 @@ AGENTS.md -> researchctl status/next -> new/freeze -> observe/artifact -> close/
 |---|---|---|---|
 | [research-scheduler.md](research-scheduler.md) | 长 run、跨 cycle 停滞、路线竞争或 review debt | 单次短实验按计划结束 | 给出只读中断建议，不自动启动实验 |
 | [method-patterns.md](method-patterns.md) | 需要设计 oracle、fault injection、replay 或 canary | 已有明确且充分的判别实验 | 复用诊断和机制实验模式 |
+| [efficiency-instrumentation.md](efficiency-instrumentation.md) | 需要记录训练墙钟、资源利用和瓶颈 | 秒级 smoke 或精确推理 benchmark | attach-only 采集资源时序，不干预 trainer |
 
 后续可选能力应继续放在这一层。新增模块不能自动成为所有项目的完成门，也不能要求普通任务填写
 与当前问题无关的字段。
@@ -58,6 +59,7 @@ AGENTS.md -> researchctl status/next -> new/freeze -> observe/artifact -> close/
 researchctl status|next|audit|hygiene|docs
 researchctl new|freeze|checkpoint|observe|artifact|close
 researchctl stage|schedule|task|claim|reconcile|relocate
+researchctl efficiency --pid <trainer-pid> --output-dir <run>/efficiency
 ```
 
 使用 `researchctl --help` 查看分组，使用 `researchctl help <command>` 查看参数。底层脚本是实现细节，

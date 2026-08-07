@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -37,7 +38,9 @@ SCRIPT_COMMANDS = {
     "task": "complete_research_task.py",
     "reconcile": "reconcile_experiment.py",
     "relocate": "relocate_project.py",
+    "efficiency": "monitor_efficiency.py",
 }
+ROOTLESS_COMMANDS = {"efficiency"}
 QUERY_COMMANDS = {"list", "show", "find", "next"}
 COMMAND_GROUPS = (
     (
@@ -73,6 +76,10 @@ COMMAND_GROUPS = (
             ("relocate", "relocate paths without rewriting append-only history"),
         ),
     ),
+    (
+        "Optional instrumentation",
+        (("efficiency", "attach read-only resource telemetry to an existing PID"),),
+    ),
 )
 
 
@@ -107,10 +114,17 @@ def with_default_root(args: list[str]) -> list[str]:
     return ["--root", str(Path.cwd()), *args]
 
 
-def run_script(name: str, args: list[str]) -> int:
+def run_script(name: str, args: list[str], *, inject_root: bool = True) -> int:
     script = Path(__file__).with_name(name)
-    completed = subprocess.run([sys.executable, str(script), *with_default_root(args)], check=False)
+    script_args = with_default_root(args) if inject_root else args
+    completed = subprocess.run([sys.executable, str(script), *script_args], check=False)
     return completed.returncode
+
+
+def replace_with_script(name: str, args: list[str]) -> int:
+    script = Path(__file__).with_name(name)
+    os.execv(sys.executable, [sys.executable, str(script), *args])
+    raise RuntimeError("exec returned unexpectedly")
 
 
 def load_rows(root: Path, kind: str) -> list[dict[str, Any]]:
@@ -389,7 +403,13 @@ def next_command(argv: list[str]) -> int:
 
 def dispatch(command: str, args: list[str]) -> int:
     if command in SCRIPT_COMMANDS:
-        return run_script(SCRIPT_COMMANDS[command], args)
+        if command in ROOTLESS_COMMANDS:
+            return replace_with_script(SCRIPT_COMMANDS[command], args)
+        return run_script(
+            SCRIPT_COMMANDS[command],
+            args,
+            inject_root=True,
+        )
     if command == "list":
         return list_command(args)
     if command == "show":
