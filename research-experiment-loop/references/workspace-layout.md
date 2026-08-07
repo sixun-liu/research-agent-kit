@@ -107,6 +107,11 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 - 根目录 cache、checkpoint、临时传输包或 notebook autosave 触发整理；
 - 大于项目阈值的 tracked 文件触发 Git/LFS/外置存储审查。
 
+既有 workspace 的目录名和大小写也是路径契约。不要只为统一视觉风格，把已有的 `papers/`、
+`runs/`、`artifacts/` 批量改成 `Paper/`、`Runs/`、`Artifacts/`；先检查 registry、脚本、环境前缀、
+Git worktree 和历史 freeze 的绝对路径。新项目可以选择一致命名，历史项目迁移必须走 proposal、
+alias/relocation 和回滚验证。
+
 优先按职责/来源/ID 分类，不优先按日期分类。日期只适用于 batch、日报和 archive。
 
 ## 5. Staging、canonical 与 archive
@@ -117,6 +122,15 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 - `discussion/archive/YYYY/MM/`：已关闭但仍有历史价值的讨论。
 - `reports/daily/YYYY-MM-DD.md`：面向人的日报，不复制 registry 全文。
 - run/archive 只改变存储温度，不改变 artifact ID 或历史路径语义。
+
+工作区根级 Discussion 只保存 workspace 治理、跨项目问题和暂未确定归属的短期输入；已经明确属于
+某个项目的讨论进入该 control repo 的 `discussion/<author>/`。讨论收敛后把核验事实提升到
+`references/`、控制文档或正式报告，原讨论转入 archive。根级 Discussion 不能成为所有 agent 输出
+的汇总目录。
+
+`artifacts/<project>/<EXP-ID>/` 是完整派生证据的 canonical store。可选的 `materials/` 只用于精选
+展示入口、缩略图、讲稿和 pointer-only 索引；它不能成为第二套统计真源，也不能用复制品替换已登记
+artifact。一次性日报 ZIP 应带 source manifest 和 hash，并明确其 presentation-only 身份。
 
 `archive/` 不是垃圾桶。移入前记录关闭原因、索引入口和恢复方式。
 
@@ -143,4 +157,3 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 - 同一状态同时手写进 README、TODO、STATUS 和多个索引；
 - 软链接让 staging 看起来像 canonical references；
 - 为“整齐”移动 active run 或清理未登记 artifact。
-
