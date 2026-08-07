@@ -879,6 +879,38 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertTrue(any("no remote" in warning for warning in value["warnings"]))
         self.assertTrue(scratch.exists())
 
+    def test_workspace_root_hygiene_is_shallow_read_only_and_alias_aware(self) -> None:
+        workspace = self.root / "workspace"
+        workspace.mkdir()
+        for name in ("Code", "Envs", "Runs", "Tools"):
+            (workspace / name).mkdir()
+        (workspace / "envs").symlink_to("Envs", target_is_directory=True)
+        (workspace / "orphan-output").mkdir()
+        (workspace / ".ipynb_checkpoints").mkdir()
+        (workspace / "README.md").write_text("# Workspace\n", encoding="utf-8")
+        (workspace / "notes.txt").write_text("unplaced\n", encoding="utf-8")
+        before = sorted(path.name for path in workspace.iterdir())
+
+        result = self.run_script(
+            "researchctl.py",
+            "hygiene",
+            "--root",
+            str(workspace),
+            "--mode",
+            "workspace",
+            "--json",
+        )
+        value = json.loads(result.stdout)
+        self.assertTrue(value["ok"])
+        self.assertFalse(value["strict_ok"])
+        self.assertEqual(value["mode"], "workspace")
+        self.assertEqual(value["compatibility_aliases"][0]["canonical_root"], "Envs")
+        self.assertEqual(value["case_conflicts"], [])
+        self.assertIn("orphan-output", value["unexpected_directories"])
+        self.assertIn("notes.txt", value["unexpected_files"])
+        self.assertIn(".ipynb_checkpoints", value["cache_directories"])
+        self.assertEqual(sorted(path.name for path in workspace.iterdir()), before)
+
     def test_scheduler_detects_stagnation_and_avoids_duplicate_tasks(self) -> None:
         self.initialize()
         for index in range(1, 4):

@@ -25,6 +25,22 @@
 不要为了“保持同步”在每次 new/freeze/checkpoint/close 后重写全部文档。通常一个实验结案只需要：
 registry event、必要的 scoreboard 行、一个 DEVLOG 事件、CURRENT_STATE 和 TODO 的下一动作。
 
+## 2.1 长度软阈值
+
+行数只触发 review，不授权自动截断、归档或删除：
+
+| 文档 | 默认 review 阈值 | 超限后的首选处理 |
+|---|---:|---|
+| `CURRENT_STATE.md` | 60 行 | 重写为当前判断；历史由 Git/registry 保存 |
+| `PLAN.md` | 120 行 | 删除完成时间线，只保留 stage、退出门和活动路线 |
+| `TODO.md` | 80 行 | 删除普通完成项，长期动作进入 `tasks.jsonl` |
+| `DEVLOG.md` | 400 行 | 检查是否误记流水账；不等于立即轮转 |
+| `RESULTS_SCOREBOARD.md` | 300 行 | 只保留正式可比结果，必要时建立历史索引 |
+
+DEVLOG 只有在约 1500--2000 行或明确项目边界，且无 active experiment、文件已提交、旧卷有 hash
+和索引时才适合轮转。`AGENTS.md` 应按职责把解释性细节拆入 references，不按日期换卷。项目可以收紧
+阈值，但必须保持“warning 与 destructive action 分离”。
+
 ## 3. 统一页头
 
 除 `AGENTS.md` 外，热控制文档使用三行页头：
@@ -96,4 +112,3 @@ references 或控制文档。不要让两个 agent 同时直接修改 `CURRENT_S
 
 `researchctl docs --strict` 可用于发布或 freeze 前 gate。历史项目先 dogfood 并人工整理，不为通过
 审计而删除仍有 provenance 价值的内容。
-

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only audit of Git and workspace hygiene for a research control repo."""
+"""Read-only hygiene audit for a control repo or a human-facing workspace root."""
 
 from __future__ import annotations
 
@@ -46,6 +46,23 @@ CACHE_NAMES = {
     "__pycache__",
 }
 STAGING_ROOTS = {"staging"}
+HUMAN_WORKSPACE_ROOTS = {
+    "Artifacts",
+    "Cache",
+    "Code",
+    "Data",
+    "Discussion",
+    "Envs",
+    "Materials",
+    "Paper",
+    "Runs",
+    "Staging",
+    "ThirdParty",
+    "Tools",
+    "_archive",
+}
+WORKSPACE_SPECIAL_DIRS = {".autodl"}
+WORKSPACE_CONTROL_FILES = {"AGENTS.md", "README.md", "workspace.yaml"}
 
 
 def git(root: Path, *args: str) -> tuple[int, str]:
@@ -104,11 +121,123 @@ def tracked_large_files(root: Path, threshold: int) -> list[dict[str, Any]]:
     return sorted(result, key=lambda item: int(item["bytes"]), reverse=True)
 
 
-def audit(args: argparse.Namespace) -> dict[str, Any]:
+def workspace_alias(path: Path, canonical: dict[str, Path]) -> dict[str, Any]:
+    target = os.readlink(path)
+    resolved = path.resolve(strict=False)
+    canonical_name = next(
+        (name for name, candidate in canonical.items() if candidate.resolve() == resolved),
+        None,
+    )
+    return {
+        "path": path.name,
+        "target": target,
+        "resolved_target": str(resolved),
+        "canonical_root": canonical_name,
+        "target_exists": resolved.exists(),
+    }
+
+
+def audit_workspace_root(args: argparse.Namespace) -> dict[str, Any]:
     root = args.root.resolve()
     errors: list[str] = []
     warnings: list[str] = []
-    details: dict[str, Any] = {"root": str(root)}
+    details: dict[str, Any] = {"root": str(root), "mode": "workspace"}
+    if not root.is_dir():
+        errors.append(f"workspace root does not exist: {root}")
+        return {"ok": False, "strict_ok": False, "errors": errors, "warnings": warnings, **details}
+
+    entries = list(root.iterdir())
+    symlinks = sorted((path for path in entries if path.is_symlink()), key=lambda path: path.name)
+    directories = sorted(
+        (path for path in entries if path.is_dir() and not path.is_symlink()),
+        key=lambda path: path.name,
+    )
+    files = sorted((path for path in entries if path.is_file()), key=lambda path: path.name)
+    canonical = {
+        path.name: path for path in directories if path.name in HUMAN_WORKSPACE_ROOTS
+    }
+    aliases = [workspace_alias(path, canonical) for path in symlinks]
+    invalid_aliases = [
+        item for item in aliases if not item["target_exists"] or item["canonical_root"] is None
+    ]
+
+    unexpected_directories = sorted(
+        path.name
+        for path in directories
+        if path.name not in HUMAN_WORKSPACE_ROOTS
+        and path.name not in WORKSPACE_SPECIAL_DIRS
+        and path.name not in CACHE_NAMES
+    )
+    cache_directories = sorted(path.name for path in directories if path.name in CACHE_NAMES)
+    unexpected_files = sorted(
+        path.name for path in files if path.name not in WORKSPACE_CONTROL_FILES
+    )
+
+    spelling_groups: dict[str, list[str]] = {}
+    for path in [*directories, *symlinks]:
+        spelling_groups.setdefault(path.name.casefold(), []).append(path.name)
+    case_conflicts: list[list[str]] = []
+    valid_alias_names = {str(item["path"]) for item in aliases if item not in invalid_aliases}
+    for names in spelling_groups.values():
+        if len(names) < 2:
+            continue
+        canonical_names = set(names) & HUMAN_WORKSPACE_ROOTS
+        noncanonical = set(names) - canonical_names
+        if len(canonical_names) == 1 and noncanonical <= valid_alias_names:
+            continue
+        case_conflicts.append(sorted(names))
+
+    details.update(
+        {
+            "canonical_roots": sorted(canonical),
+            "compatibility_aliases": aliases,
+            "unexpected_directories": unexpected_directories,
+            "unexpected_files": unexpected_files,
+            "cache_directories": cache_directories,
+            "case_conflicts": sorted(case_conflicts),
+            "thresholds": {
+                "max_root_dirs": args.max_root_dirs,
+                "max_root_files": args.max_root_files,
+            },
+        }
+    )
+    if not canonical:
+        warnings.append("no human-facing canonical workspace roots were found")
+    if invalid_aliases:
+        warnings.append(
+            "invalid or noncanonical root aliases: "
+            + ", ".join(str(item["path"]) for item in invalid_aliases)
+        )
+    if case_conflicts:
+        warnings.append(
+            "case-conflicting workspace roots: "
+            + "; ".join("/".join(names) for names in case_conflicts)
+        )
+    if unexpected_directories:
+        warnings.append(
+            "unexpected workspace root directories: " + ", ".join(unexpected_directories)
+        )
+    if unexpected_files:
+        warnings.append("unexpected workspace root files: " + ", ".join(unexpected_files))
+    if cache_directories:
+        warnings.append(
+            "cache directories present at workspace root: " + ", ".join(cache_directories)
+        )
+
+    return {
+        "ok": not errors,
+        "strict_ok": not errors and not warnings,
+        "errors": errors,
+        "warnings": warnings,
+        **details,
+    }
+
+
+def audit_project_root(args: argparse.Namespace) -> dict[str, Any]:
+    root = args.root.resolve()
+    errors: list[str] = []
+    warnings: list[str] = []
+    details: dict[str, Any] = {"root": str(root), "mode": "project"}
     if not root.is_dir():
         errors.append(f"workspace root does not exist: {root}")
         return {"ok": False, "strict_ok": False, "errors": errors, "warnings": warnings, **details}
@@ -210,9 +339,21 @@ def audit(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
+def audit(args: argparse.Namespace) -> dict[str, Any]:
+    if args.mode == "workspace":
+        return audit_workspace_root(args)
+    return audit_project_root(args)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument(
+        "--mode",
+        choices=("project", "workspace"),
+        default="project",
+        help="Audit a Git control project or a non-Git human-facing workspace root",
+    )
     parser.add_argument("--strict", action="store_true", help="Treat advisory warnings as failure")
     parser.add_argument("--json", action="store_true", dest="json_output")
     parser.add_argument("--max-root-dirs", type=int, default=12)
@@ -227,7 +368,9 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print(f"Workspace hygiene: {result['root']}")
-        print(f"Git: {result.get('branch', '-')} @ {result.get('commit', '-')}")
+        print(f"Mode: {result['mode']}")
+        if result["mode"] == "project":
+            print(f"Git: {result.get('branch', '-')} @ {result.get('commit', '-')}")
         print(f"Errors: {len(result['errors'])}; warnings: {len(result['warnings'])}")
         for error in result["errors"]:
             print(f"ERROR: {error}")
