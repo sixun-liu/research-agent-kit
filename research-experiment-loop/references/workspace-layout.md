@@ -7,10 +7,11 @@
 1. 分层原则
 2. Control repo 模板
 3. 数据盘模板
-4. 宽度与深度软约束
-5. Staging、canonical 与 archive
-6. 整理流程
-7. 反模式
+4. 人类优先稳定入口
+5. 宽度与深度软约束
+6. Staging、canonical 与 archive
+7. 整理流程
+8. 反模式
 
 ## 1. 分层原则
 
@@ -95,7 +96,38 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 `runs/` 保存原始日志、checkpoint、resolved config 和信标；`artifacts/` 保存由 run 派生的图、表、
 摘要和 verdict。不要让同一文件在两处都被当作真源。
 
-## 4. 宽度与深度软约束
+## 4. 人类优先稳定入口
+
+数据盘的第一用户是人时，可以在工作区契约中选择大写开头的稳定分类，让入口与项目 slug、run tag
+和机器文件形成视觉区分：
+
+```text
+/data-root/
+├── Code/
+│   └── <Project>/            # 主题分组；内部 Git 仓仍各自独立
+├── Tools/                    # workflow 与跨项目工具
+├── Paper/
+├── Data/
+├── Runs/
+├── Artifacts/
+├── Materials/                # pointer/presentation-only
+├── Discussion/
+├── Envs/
+├── Cache/
+├── Staging/
+├── ThirdParty/
+└── _archive/
+```
+
+这是可选的人类导航层，不改变 control/runtime/workflow/third-party/artifact-store 的 provenance 角色。
+`Code/<Project>/` 不能成为聚合 Git 仓；其中每个 repo 仍以独立 remote、branch 和 commit 管理。稳定
+顶层 spelling 可以使用大写，项目目录、分支、实验 ID、run tag、配置 key 和源码文件继续遵守各自
+命名契约。
+
+同一个 workspace 只能选择一套 canonical spelling。禁止并行维护 `papers/` 与 `Paper/` 两套真源；
+迁移期旧名称只能是带映射、owner、退出门和恢复测试的 compatibility alias。
+
+## 5. 宽度与深度软约束
 
 这些是触发 review 的 floor-warning，不是自动失败门：
 
@@ -107,14 +139,13 @@ repo；不要把大量控制文件无差别塞入作者仓主分支。
 - 根目录 cache、checkpoint、临时传输包或 notebook autosave 触发整理；
 - 大于项目阈值的 tracked 文件触发 Git/LFS/外置存储审查。
 
-既有 workspace 的目录名和大小写也是路径契约。不要只为统一视觉风格，把已有的 `papers/`、
-`runs/`、`artifacts/` 批量改成 `Paper/`、`Runs/`、`Artifacts/`；先检查 registry、脚本、环境前缀、
-Git worktree 和历史 freeze 的绝对路径。新项目可以选择一致命名，历史项目迁移必须走 proposal、
-alias/relocation 和回滚验证。
+既有 workspace 的目录名和大小写也是路径契约。改变 `papers/`、`runs/`、`artifacts/` 等稳定入口前，
+必须检查 registry、脚本、环境前缀、Git worktree 和历史 freeze 的绝对路径。新项目可以直接选择一致
+命名；历史项目迁移必须走 proposal、alias/relocation、Git repair 和回滚验证。
 
 优先按职责/来源/ID 分类，不优先按日期分类。日期只适用于 batch、日报和 archive。
 
-## 5. Staging、canonical 与 archive
+## 6. Staging、canonical 与 archive
 
 - `staging/<source>/<batch-id>/`：可变交付 inbox，不进正式 claim；默认 Git ignore。
 - `references/`：核验后的稳定知识快照，必须有 source-to-destination manifest。
@@ -134,7 +165,7 @@ artifact。一次性日报 ZIP 应带 source manifest 和 hash，并明确其 pr
 
 `archive/` 不是垃圾桶。移入前记录关闭原因、索引入口和恢复方式。
 
-## 6. 整理流程
+## 7. 整理流程
 
 只在实验边界整理：
 
@@ -146,9 +177,13 @@ artifact。一次性日报 ZIP 应带 source manifest 和 hash，并明确其 pr
 6. 不删除 staging、旧 run 或未知 untracked 文件；
 7. 复查 Git、registry、review 入口和可恢复性。
 
+同文件系统原子改名也不能跳过 provenance 检查。迁移 alias 至少记录旧路径、新路径、创建时间、
+owner、受影响的 worktree/环境/registry 和退出条件。移除 alias 前必须证明当前 manifests 和执行脚本
+已使用新 canonical 路径，并完成至少一次恢复或新实验 smoke；历史 append-only 路径不追溯改写。
+
 同一 frozen dump -> analysis -> validation 周期中禁止重排路径。
 
-## 7. 反模式
+## 8. 反模式
 
 - 根目录出现 `final2.csv`、`new_plot.png`、`tmp.md`；
 - `docs/` 同时承担文献、日报、运行日志和正式结果；

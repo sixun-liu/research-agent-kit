@@ -95,7 +95,9 @@ EXP-0004__breakout__s000__5050k-dec__20260717T120000Z
 文件命名：
 
 - Python/配置 key：`snake_case`；
-- 目录 slug 和 Git 分支 slug：lowercase `kebab-case`；
+- 项目目录 slug 和 Git 分支 slug：lowercase `kebab-case`；
+- 工作区稳定分类可按本地契约使用大写开头，如 `Code/`、`Artifacts/`、`ThirdParty/`；同一工作区
+  只能有一套 canonical spelling，迁移期旧 spelling 必须是显式 compatibility alias；
 - 固定控制文档：`README.md`、`PLAN.md`、`TODO.md` 等大写约定名；
 - registry/card：保留机器 ID，如 `EXP-0004.md`；
 - 人读文档正文可用中文，稳定文件名优先 ASCII，中文交付快照由 manifest 保留原名和 hash；
