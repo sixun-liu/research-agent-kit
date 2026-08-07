@@ -10,28 +10,22 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
 ## Start Here
 
 1. Read the nearest `AGENTS.md` and existing project control docs first.
-2. When creating, Git-initializing, naming, or reorganizing a project, read
-   `references/git-and-naming.md` and `references/workspace-layout.md`. Run the read-only workspace
-   hygiene audit before and after a boundary move.
-3. For paper-led work, read `references/literature-workflow.md` and
-   `references/paper-reproduction.md`. Keep collaborator deliveries in a staging inbox, snapshot
-   verified materials into `references/`, and start in `understanding`. Freeze the baseline only
-   after paper version, code lineage, target claim, protocol, reference artifact, and cost envelope
-   are known, then enter `reproduction`.
-4. Run `scripts/researchctl.py status` from the project root for a compact recovery view, then run
-   `scripts/audit_research_state.py --root <project>` when a `research/` registry exists.
-5. If no registry exists, run `scripts/init_research_state.py`; supply the north star, primary problem,
+2. Run `researchctl status` from the project root for a compact recovery view, then run
+   `researchctl audit` when a `research/` registry exists.
+3. Use `references/INDEX.md` to select only the references triggered by the current task. Do not preload
+   unrelated modules; read every selected reference completely before acting.
+4. If no registry exists, run `researchctl init`; supply the north star, primary problem,
    canonical baseline, evaluation protocol, and at least one stage-exit gate.
-6. Use `scripts/set_project_stage.py` only at an experiment boundary. Keep one canonical baseline, one
+5. Use `researchctl stage` only at an experiment boundary. Keep one canonical baseline, one
    primary problem, and one active candidate; park unrelated lanes explicitly.
-7. Paper reading and protocol recovery are control tasks, not experiments. Before reproduction compute,
+6. Paper reading and protocol recovery are control tasks, not experiments. Before reproduction compute,
    create a `replication` cycle. Before exploratory method changes, create one falsifiable experiment.
    Use `--template probe|oracle|instrumentation` for diagnostic-only work; only formal or replication
    cycles may be promoted.
-8. Treat workflow changes as separate control work. Follow `references/workflow-evolution.md`; never
+7. Treat workflow changes as separate control work. Follow `references/workflow-evolution.md`; never
    auto-upgrade an active or frozen experiment, and require explicit user approval for changes to
    schema, provenance, verdict semantics, lifecycle, or agent authority.
-9. Treat Markdown control files as event-triggered human views, not a second state machine. Read
+8. Treat Markdown control files as event-triggered human views, not a second state machine. Read
    `references/control-docs.md` when creating or reorganizing `CURRENT_STATE`, `PLAN`, `TODO`,
    `DEVLOG`, `RESULTS_SCOREBOARD`, or daily reports; run `researchctl docs` after meaningful updates.
 
@@ -63,7 +57,7 @@ If the experiment cannot distinguish at least two explanations, redesign it befo
 
 ### 3. Freeze Provenance
 
-- Run `scripts/freeze_experiment.py` before outcome inspection.
+- Run `researchctl freeze` before outcome inspection.
 - Bind dump, analysis, and online validation to one tracked code state.
 - Record expanded config, data slice, seed/repetition policy, output path, and forbidden priors.
 - When `research/repositories.yaml` exists, snapshot every declared control, runtime, workflow, and
@@ -99,7 +93,7 @@ Read `references/evidence-and-verdicts.md` before making a strong positive or ne
 
 ### 6. Produce A Human Review Artifact
 
-Create a compact figure or sheet at the project's stable review path. Link the original artifacts rather than copying entire result trees. Explicitly record whether the user reviewed it. Register actual artifacts with `scripts/register_artifact.py`; do not register placeholders.
+Create a compact figure or sheet at the project's stable review path. Link the original artifacts rather than copying entire result trees. Explicitly record whether the user reviewed it. Register actual artifacts with `researchctl artifact`; do not register placeholders.
 
 ### 7. Judge Symmetrically
 
@@ -113,19 +107,19 @@ Apply the same provenance and evidence threshold to expected and unexpected resu
 
 ### 8. Close Or Escalate
 
-Use `scripts/record_observation.py` for the post-run data walk. Record observations separately from interpretation, including unexpected spatial or tail behavior even when it was outside the hypothesis.
+Use `researchctl observe` for the post-run data walk. Record observations separately from interpretation, including unexpected spatial or tail behavior even when it was outside the hypothesis.
 
-Close with `scripts/close_experiment.py`: verify that the expected action and completion signals occurred, then set the scientific decision, limitations, artifacts, human-review state, scoreboard/claim closure, and exactly one next discriminating question. An absent action cannot support a method verdict. Run the strict audit after closure. Promote only when the project-specific gate is met.
+Close with `researchctl close`: verify that the expected action and completion signals occurred, then set the scientific decision, limitations, artifacts, human-review state, scoreboard/claim closure, and exactly one next discriminating question. An absent action cannot support a method verdict. Run the strict audit after closure. Promote only when the project-specific gate is met.
 
 ### 9. Evaluate Cross-Cycle Interrupts
 
-Run `scripts/evaluate_research_scheduler.py` after closure. Keep it read-only by default. It may
+Run `researchctl schedule` after closure. Keep it read-only by default. It may
 recommend integrity review, breakthrough audit, reflection, constrained intuition, theory/practice
 synchronization, synthesis, efficiency review, or human review. Use `--enqueue` only after checking
 the reasons; queued tasks never launch experiments or modify method code. Complete them with
-`scripts/complete_research_task.py`.
+`researchctl task`.
 
-For a long active run, append a cheap `scripts/record_checkpoint.py` event at a meaningful boundary.
+For a long active run, append a cheap `researchctl checkpoint` event at a meaningful boundary.
 The scheduler may then detect wall/compute stagnation before closure. A checkpoint never stops the
 process or authorizes a scientific verdict.
 
@@ -133,38 +127,12 @@ process or authorizes a scientific verdict.
 
 Subagents may act as read-only scout, blind visual observer, mechanism red-team, provenance auditor, or synthesis reviewer. Give each a narrow question and immutable inputs. The main agent retains code changes, evidence merging, and final scientific judgment.
 
-## Resources
+## Routed Resources
 
-- `references/research-cycle.md`: detailed execution and long-run autonomy loop.
-- `references/literature-workflow.md`: literature search, screening, anchored extraction, synthesis,
-  stable reference ingestion, claim promotion, and external research-workflow adapters.
-- `references/paper-reproduction.md`: paper understanding, code lineage, protocol recovery, result
-  replication, cost gates, and the transition into open-ended research.
-- `references/evidence-and-verdicts.md`: evidence quartet, tail analysis, and verdict rules.
-- `references/project-contract.md`: directory, JSONL, review, Git, and subagent conventions.
-- `references/git-and-naming.md`: repo roles, branch/freeze/merge rules, identifiers, run tags, and unit-safe variable names.
-- `references/workspace-layout.md`: control-repo/data-root layout, directory width/depth heuristics, staging, and archival rules.
-- `references/workflow-evolution.md`: governed workflow feedback, versioning, migration, rollback, and explicit adoption.
-- `references/control-docs.md`: low-burden document ownership, templates, update triggers, attribution, and audit rules.
-- `references/gpf-research-implementation-adapter.md`: bounded mapping from the Claude GPF research-implementation workflow into this lifecycle.
-- `references/stage-and-lifecycle.md`: stage transitions, canonical baselines, lifecycle commands, and domain profiles.
-- `references/research-scheduler.md`: cross-cycle triggers, priorities, task contracts, and creativity guardrails.
-- `references/method-patterns.md`: reusable Oracle, surgical, replay, fault-injection, canary, and control patterns.
-- `scripts/init_research_state.py`: non-destructive project bootstrap.
-- `scripts/researchctl.py`: unified command dispatcher plus dynamic list/show/find/next index.
-- `scripts/set_project_stage.py`: freeze the current stage, primary problem, baseline, and exit gates.
-- `scripts/new_experiment.py`: experiment registration and card generation.
-- `scripts/freeze_experiment.py`: result-blind provenance freeze.
-- `scripts/record_checkpoint.py`: low-friction active-run progress and compute accounting.
-- `scripts/record_observation.py`: post-run data-walk observations.
-- `scripts/register_artifact.py`: artifact provenance registration.
-- `scripts/register_claim.py`: evidence-linked claim registration or supersession.
-- `scripts/close_experiment.py`: closure event and active-state cleanup.
-- `scripts/evaluate_research_scheduler.py`: read-only interrupt evaluation and explicit advisory enqueue.
-- `scripts/complete_research_task.py`: advisory task closure with artifact/insight links.
-- `scripts/reconcile_experiment.py`: explicit orphan adoption or evidence-backed legacy state repair.
-- `scripts/relocate_project.py`: commit-checked project relocation with historical path aliases.
-- `scripts/research_status.py`: read-only compact project, experiment, review, task, and scheduler view.
-- `scripts/audit_research_state.py`: schema, references, paths, and Git audit.
-- `scripts/audit_workspace_hygiene.py`: read-only Git, naming, large-file, cache, and root-layout audit.
-- `scripts/audit_control_docs.py`: read-only metadata, structure, TODO, DEVLOG, stage, and review-pointer audit.
+`references/INDEX.md` groups the detailed references into core lifecycle, paper and literature,
+workspace governance, and optional tools. The index states when to read and when to skip each module.
+
+Use `researchctl` as the single command entry point. Before installation, invoke
+`scripts/researchctl.py` from the skill root. Run `researchctl --help` for grouped commands and
+`researchctl help <command>` for arguments. Direct script invocation is reserved for kit development
+and debugging.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -202,6 +203,18 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertIn("--template", command.stdout)
         self.assertIn("--hypothesis-family", command.stdout)
         self.assertIn("replication", command.stdout)
+
+    def test_reference_index_routes_every_reference(self) -> None:
+        references = SKILL_ROOT / "references"
+        index = (references / "INDEX.md").read_text(encoding="utf-8")
+        linked = set(re.findall(r"\]\(([^/)]+\.md)\)", index))
+        expected = {path.name for path in references.glob("*.md") if path.name != "INDEX.md"}
+        self.assertEqual(linked, expected)
+        skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/INDEX.md", skill)
+        self.assertIn("single command entry point", skill)
+        self.assertIn("researchctl freeze", skill)
+        self.assertNotIn("scripts/freeze_experiment.py", skill)
 
     def test_control_doc_templates_and_read_only_audit(self) -> None:
         self.initialize()
