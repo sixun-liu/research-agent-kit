@@ -37,6 +37,9 @@ Claude GPF 科研实现流程通过 `references/gpf-research-implementation-adap
 active/frozen 实验不会自动升级。风险分级、SemVer、迁移和回滚规则见
 `references/workflow-evolution.md`。
 
+所有 reference 的按场景入口见 `research-experiment-loop/references/INDEX.md`。普通任务只加载核心规则
+和当前场景直接触发的一到两个模块，不要求预读完整文档树。
+
 ## 安装
 
 ```bash
