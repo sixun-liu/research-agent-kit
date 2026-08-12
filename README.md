@@ -30,6 +30,8 @@ question/search plan -> source pool -> screening -> extraction -> synthesis -> c
 仓库治理使用独立契约：control/runtime/workflow/third-party/artifact store 分开，正式实验从
 tracked-clean commit 冻结，freeze 后不改写历史。分支、commit、run tag 和变量单位见
 `references/git-and-naming.md`，目录宽深、staging 和数据盘分层见 `references/workspace-layout.md`。
+研究代码按 `low/analysis/runtime` 风险分级，统一语法、whitespace 和项目验证入口见
+`references/research-code.md`；自动检查不替代统计独立复算或 runtime 行为锚点。
 Claude GPF 科研实现流程通过 `references/gpf-research-implementation-adapter.md` 单向适配，不引入
 第二套 project stage。
 
@@ -62,6 +64,7 @@ researchctl status
 researchctl audit --strict
 researchctl hygiene --strict
 researchctl docs --strict
+researchctl code --risk-level low --strict
 researchctl next
 ```
 
@@ -69,6 +72,7 @@ researchctl next
 - `audit --strict`：检查 registry、路径、Git commit 和生命周期闭环；
 - `hygiene --strict`：检查 control repo 的 Git、命名、未跟踪源码、大文件、cache 和根目录布局；
 - `docs --strict`：检查热控制文档格式、职责边界、TODO/DEVLOG 和人工复核指针；
+- `code`：按风险等级检查 Python/Shell 语法、Git whitespace 和显式配置的项目验证命令；
 - `next`：只给出当前控制面的下一动作，不自动启动实验。
 
 项目级 `AGENTS.md`、禁用输入和评测协议始终高于通用 skill。

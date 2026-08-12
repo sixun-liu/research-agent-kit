@@ -197,11 +197,15 @@ class ResearchLifecycleTest(unittest.TestCase):
         self.assertIn("Recover and inspect", overview.stdout)
         self.assertIn("hygiene", overview.stdout)
         self.assertIn("docs", overview.stdout)
+        self.assertIn("code", overview.stdout)
         self.assertIn("Typical cycle", overview.stdout)
         command = self.run_script("researchctl.py", "help", "new")
         self.assertIn("--template", command.stdout)
         self.assertIn("--hypothesis-family", command.stdout)
         self.assertIn("replication", command.stdout)
+        code_help = self.run_script("researchctl.py", "help", "code")
+        self.assertIn("--risk-level", code_help.stdout)
+        self.assertIn("analysis", code_help.stdout)
 
     def test_control_doc_templates_and_read_only_audit(self) -> None:
         self.initialize()

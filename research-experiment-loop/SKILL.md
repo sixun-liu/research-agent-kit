@@ -34,6 +34,9 @@ Use this skill to turn exploratory research into small, auditable experiment cyc
 9. Treat Markdown control files as event-triggered human views, not a second state machine. Read
    `references/control-docs.md` when creating or reorganizing `CURRENT_STATE`, `PLAN`, `TODO`,
    `DEVLOG`, `RESULTS_SCOREBOARD`, or daily reports; run `researchctl docs` after meaningful updates.
+10. When writing or changing experiment, analysis, evaluation, or runtime code, read
+    `references/research-code.md`, choose `low|analysis|runtime` by the strongest claim the code can
+    support, and run `researchctl code --risk-level <level>` before freeze or handoff.
 
 Project instructions always override this generic workflow.
 
@@ -146,6 +149,7 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `references/workspace-layout.md`: control-repo/data-root layout, directory width/depth heuristics, staging, and archival rules.
 - `references/workflow-evolution.md`: governed workflow feedback, versioning, migration, rollback, and explicit adoption.
 - `references/control-docs.md`: low-burden document ownership, templates, update triggers, attribution, and audit rules.
+- `references/research-code.md`: risk-graded coding, validation, script responsibilities, and handoff rules.
 - `references/gpf-research-implementation-adapter.md`: bounded mapping from the Claude GPF research-implementation workflow into this lifecycle.
 - `references/stage-and-lifecycle.md`: stage transitions, canonical baselines, lifecycle commands, and domain profiles.
 - `references/research-scheduler.md`: cross-cycle triggers, priorities, task contracts, and creativity guardrails.
@@ -168,3 +172,4 @@ Subagents may act as read-only scout, blind visual observer, mechanism red-team,
 - `scripts/audit_research_state.py`: schema, references, paths, and Git audit.
 - `scripts/audit_workspace_hygiene.py`: read-only Git, naming, large-file, cache, and root-layout audit.
 - `scripts/audit_control_docs.py`: read-only metadata, structure, TODO, DEVLOG, stage, and review-pointer audit.
+- `scripts/audit_research_code.py`: read-only built-ins plus explicitly configured project validation checks.
